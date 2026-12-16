@@ -44,4 +44,4 @@ A hat cannot overwrite ideology, party membership, wealth or eligibility. Test a
 4. Put approved portraits in `art/portraits/`. Change the image paths and alt text in index.html. Keep historic placeholders available for comparison. Check 48 px circles, full tiles and mobile layout.
 5. Keep the same ID in saves when replacing art. An illustration change must leave simulation results unchanged.
 
-The three temporary portraits are AI-generated composites. No modular layers or scarcity assignments have shipped. A separate one-of-one public figure series (Obama, Clinton, Trump, Netanyahu and others) remains a proposal requiring rights review. Keep the playable identity fictional and independent of the portrait.
+The three temporary portraits are AI-generated composites. A first set of modular layers and proposed rarity weights is in the [character kit](characters.md), staged as `art/incoming/character-kit-01/` for review. A separate one-of-one public figure series (Obama, Clinton, Trump, Netanyahu and others) remains a proposal requiring rights review. Keep the playable identity fictional and independent of the portrait.

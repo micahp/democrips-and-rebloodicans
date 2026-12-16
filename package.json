@@ -1,0 +1,9 @@
+{
+  "name": "democrips-and-rebloodicans",
+  "private": true,
+  "description": "Illustrated political satire, character kit and local election prototype",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "layers": "node tools/export-layers.js"
+  }
+}

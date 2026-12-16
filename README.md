@@ -6,13 +6,17 @@ Who gets in the room? Who pays for the campaign? Who lives with the decision?
 
 An illustrated political satire project inspired by Kendrick Lamar’s **Hood Politics**. The feed puts historical photographs in conversation with the news. The portraits let people wear their politics, or confound expectations. The game asks how far an ordinary voter can go in a country where parties operate like rival syndicates.
 
-[Editorial archive](docs/editorial.md) · [Art direction and handoff](docs/art.md) · [Game design](docs/game.md) · [Pilot and open decisions](docs/pilot.md)
+[Editorial archive](docs/editorial.md) · [Art direction and handoff](docs/art.md) · [Character kit](docs/characters.md) · [Game design](docs/game.md) · [Pilot and open decisions](docs/pilot.md)
 
 ![Masked interview, illustrated from the submitted frame](art/editorial/interview.png)
 
 ## Start here
 
-Download or clone this repository and open [index.html](index.html) locally. Pick a portrait, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same.
+Download or clone this repository and open [index.html](index.html) locally. Pick a character or build your own, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same. `npm test` runs the checks.
+
+![Base characters from the character kit](art/incoming/character-kit-01/base-characters.png)
+
+The [character kit](docs/characters.md) builds portraits from reusable layered traits. The flattened portraits below were the first placeholders.
 
 | Denim | Pinstripes | Flannel |
 |---|---|---|
