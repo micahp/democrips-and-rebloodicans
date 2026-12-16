@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Texas • Democrips &amp; Rebloodicans</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:980px;background:#faf4e6;color:#211e1b;font:17px/1.4 system-ui}header,section{border-top:3px solid;padding:14px 0}header{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1px}h1,h2,p{margin:0 0 12px}h1{font:900 clamp(42px,7vw,80px)/1 Georgia;letter-spacing:-.05em}h2{font:700 26px Georgia}.row,main{display:grid;gap:12px}.row{grid-template-columns:repeat(3,1fr)}main{grid-template-columns:1.15fr 1fr;gap:28px;margin-top:20px}button,select{cursor:pointer;background:transparent;color:inherit;font:inherit;font-weight:650;padding:11px;border:2px solid;width:100%;border-radius:0;margin:4px 0}button:hover:enabled,button[aria-pressed=true]{background:#22201e;color:white}button:disabled{opacity:.5;cursor:default}img{width:100%;display:block;aspect-ratio:1}.face{padding:3px;font-size:14px}.face[aria-pressed=true]{outline:3px solid #ac3726}label{display:block;margin-top:10px;font-size:15px}.stats{background:#223c51;color:white;padding:16px;font-weight:bold;margin-bottom:10px}#result{font:700 23px Georgia;margin:14px 0}small{color:#694f3a}#log{padding-left:24px;font-size:15px}@media(max-width:730px){main{grid-template-columns:1fr;gap:6px}body{padding:16px}.row{gap:6px}}
+</style>
+<header>Democrips &amp; Rebloodicans <span>Texas / local demo</span></header>
+<h1>Run for governor.</h1>
+<p>Four days. A rival with six votes. Can you get seven?</p>
+<main><section><h2>Pick a face</h2>
+<div class="row">
+<button class="face" aria-pressed="true"><img src="art/placeholders/denim.png" alt="Denim shirt with vote button">Denim</button>
+<button class="face" aria-pressed="false"><img src="art/placeholders/pinstripes.png" alt="Pinstripes and chain">Pinstripes</button>
+<button class="face" aria-pressed="false"><img src="art/placeholders/flannel.png" alt="Red MAGA cap and flannel">Flannel</button>
+</div>
+<label>Affiliation<select id="party"><option>Independent</option><option>Democrips</option><option>Rebloodicans</option></select></label>
+<label>First pledge<select id="pledge"><option>Raise the minimum wage</option><option>Cut business taxes</option><option>Publish every donation</option></select></label>
+<small>Any face can run on any platform. Identity never changes the vote math.</small></section>
+<section><h2>Work the campaign</h2>
+<div aria-live="polite"><div id="stats" class="stats"></div><div id="result"></div></div>
+<button id="walk">Knock on doors · +1 vote</button>
+<button id="shift">Work a shift · +$100</button>
+<button id="deal">Take a donation · +$200, −1 vote (need 2)</button>
+<button id="ad">Run a radio ad · −$100, +4 votes</button>
+<ol id="log"></ol><button id="reset">Start over</button><small>One action per day. Your ballot is the first vote. A tie triggers a runoff outside this demo. Reloading clears the race.</small>
+</section></main>
+<script>
+const el=id=>document.getElementById(id);
+const faces=[...document.querySelectorAll('.face')];
+faces.forEach(face=>face.onclick=()=>faces.forEach(f=>f.setAttribute('aria-pressed',f===face)));
+const moves={walk:[0,1],shift:[100,0],deal:[200,-1],ad:[-100,4]};
+let days,cash,votes;
+function render(){
+ const done=days===0;
+ el('stats').textContent=days+' days left  /  $'+cash+'  /  '+votes+' votes';
+ el('result').textContent=done?(votes>6?'Elected':votes===6?'Runoff':'Defeated')+' • '+el('party').value+' • '+el('pledge').value:'';
+ for(const [key,[cost]] of Object.entries(moves))el(key).disabled=done||cash+cost<0||(key==="deal"&&votes<=1);
+ el('party').disabled=el('pledge').disabled=days<4;
+}
+for(const [key,[money,support]] of Object.entries(moves)){
+ el(key).onclick=()=>{
+  cash+=money;votes=Math.max(0,votes+support);days--;
+  const entry=document.createElement('li');
+  entry.textContent=el(key).textContent.split(' ·')[0]+' → $'+cash+', '+votes+' votes';
+  el('log').append(entry);render();
+ };
+}
+function reset(){days=4;cash=0;votes=1;el('log').replaceChildren();render()}
+el('reset').onclick=reset;reset();
+</script></html>
