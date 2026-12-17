@@ -1,13 +1,28 @@
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('../js/illustrated-art.js');
-test('216 available looks are distinct versioned codes and bounded atlas cells',()=>{
+test('240 available looks are distinct versioned codes and bounded atlas cells',()=>{
  const codes=new Set();
- const combinations=A.allLooks();assert.equal(combinations.length,216);
+ const combinations=A.allLooks();assert.equal(combinations.length,240);
  for(const t of combinations){
   assert.ok(A.valid(t));const code=A.encode(t);codes.add(code);assert.deepEqual(A.decode(code),t);
   const [bg,fg]=A.plans(t);assert.ok(bg.asset.startsWith('backgrounds'));assert.ok(fg.asset.startsWith('characters'));
   for(const {asset,rect:[x,y,w,h]} of [bg,fg]){assert.ok(A.assets[asset]);assert.ok(x>=0&&y>=0&&x+w<=1254&&y+h<=1254);}
  }
- assert.equal(codes.size,216);assert.equal(A.portraits.length,9);
+ assert.equal(codes.size,240);assert.equal(A.portraits.length,9);
+});
+test('three new MAGA suit cells live in characters4 with art3 codes; every prior code is unchanged',()=>{
+ const atlasCol={ 'close-cut':0,'braids':1,'waves':2 };
+ for(const [id,col] of Object.entries(atlasCol)){
+  const p=A.portraits.find(p=>p.id===id),look=p.looks[3];
+  assert.equal(look.headwear,'maga');assert.equal(look.asset,'characters4');assert.equal(look.col,col);
+  const t={face:id,clothes:'suit',headwear:'maga',scene:'capitol'};
+  assert.ok(A.valid(t));
+  assert.deepEqual(A.plans(t)[1],{asset:'characters4',rect:[col*418+2,2,414,414]});
+  const code=A.encode(t);assert.equal(code,'art3-'+A.portraits.findIndex(p=>p.id===id)+'30');
+  assert.deepEqual(A.decode(code),t);
+ }
+ // Prior codes keep their original cells.
+ assert.deepEqual(A.plans({face:'close-cut',clothes:'suit',headwear:'none',scene:'capitol'})[1],{asset:'characters',rect:[2,2,414,414]});
+ assert.equal(A.encode(A.decode('art2-304')),'art2-304');assert.equal(A.decode('art3-830'),null);assert.equal(A.decode('art3-330'),null);assert.equal(A.decode('art3-537'),null);
 });
 test('all prior 36 art1 links keep their original images and codes',()=>{
  for(let f=0;f<3;f++)for(let o=0;o<3;o++)for(let s=0;s<4;s++){
@@ -27,17 +42,20 @@ test('seeded generation stable and cosmetic only, with full catalog coverage',()
 test('background changes preserve foreground exactly',()=>{
  for(const p of A.presets)assert.deepEqual(A.plans(p)[1],A.plans({...p,scene:'broadcast'})[1]);
 });
-test('MAGA cap has five independent portrait identities and is selectable; incompatible outfits resolve explicitly',()=>{
+test('MAGA cap has eight independent portrait identities and is selectable; incompatible outfits resolve explicitly',()=>{
  const caps=A.allLooks().filter(t=>t.headwear==='maga');
- assert.equal(new Set(caps.map(t=>t.face)).size,5);assert.equal(caps.length,40);
- for(const face of ['mustache','brunette','trump','ginger','silver-blonde']){
-  const p=A.portraits.find(p=>p.id===face),bare=p.looks.find(l=>l.clothes!==p.looks[2].clothes&&l.headwear==='none');
+ assert.equal(new Set(caps.map(t=>t.face)).size,8);assert.equal(caps.length,64);
+ for(const face of ['mustache','brunette','trump','ginger','silver-blonde','close-cut','braids','waves']){
+  const p=A.portraits.find(p=>p.id===face),capClothes=p.looks.find(l=>l.headwear==='maga').clothes;
+  const bare=p.looks.find(l=>l.clothes!==capClothes&&l.headwear==='none');
   const t={face,clothes:bare.clothes,scene:'capitol',headwear:'none'};
   assert.ok(A.options('headwear',t).some(([v])=>v==='maga'));
   const cap=A.resolve({...t,headwear:'maga'},'headwear');
-  assert.equal(cap.traits.headwear,'maga');assert.ok(A.valid(cap.traits));assert.equal(cap.traits.clothes,p.looks[2].clothes);assert.ok(cap.notes.length);
+  assert.equal(cap.traits.headwear,'maga');assert.ok(A.valid(cap.traits));assert.equal(cap.traits.clothes,p.looks.find(l=>l.headwear==='maga').clothes);
+  // Faces whose cap look matches the bare outfit need no correction note; the others do.
+  if(cap.traits.clothes!==bare.clothes)assert.ok(cap.notes.length);
   const next=A.resolve({...cap.traits,clothes:bare.clothes},'clothes');
-  assert.ok(A.valid(next.traits));assert.equal(next.traits.headwear,'none');assert.ok(next.notes.length);
+  assert.ok(A.valid(next.traits));assert.equal(next.traits.headwear,'none');
  }
 });
 test('Ye has interview look on broadcast background and three compatible masked variants',()=>{

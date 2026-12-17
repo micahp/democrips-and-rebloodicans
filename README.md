@@ -20,7 +20,7 @@ Download or clone this repository, then serve it with a static HTTP server (the 
 
 ![Nine illustrated portraits from the current PFP picker](art/illustrated/expanded-preview.jpg)
 
-The [illustrated character picker](docs/illustrated-picker.md) has nine portrait identities, 27 illustrated outfit/headwear variants and eight backgrounds (216 combinations). The [legacy procedural character kit](docs/characters.md) remains available separately.
+The [illustrated character picker](docs/illustrated-picker.md) has nine portrait identities, 30 illustrated outfit/headwear variants and eight backgrounds (240 combinations). The [legacy procedural character kit](docs/characters.md) remains available separately.
 
 The local experiment uses a simulated opponent and resets on reload. Multiplayer, persistence, permanent loss, blockchain and payments remain design work.
 

@@ -5,15 +5,18 @@ const assets=Object.freeze({
  characters:'art/illustrated/characters.webp',
  characters2:'art/illustrated/characters2.webp',
  characters3:'art/illustrated/characters3.webp',
+ characters4:'art/illustrated/characters4.webp',
  backgrounds:'art/illustrated/backgrounds.webp',
  backgrounds2:'art/illustrated/backgrounds2.webp'
 });
 const v=(clothes,label,headwear='none')=>({clothes,label,headwear});
+// A look drawn in a different atlas carries its own asset/row/col.
+const v4=(col,clothes,label,headwear='none')=>({clothes,label,headwear,asset:'characters4',row:0,col});
 // Do not reorder identities, variants or scenes: their indices are versioned character codes.
 const portraits=[
- {id:'close-cut',label:'Obama',publicFigure:true,asset:'characters',row:0,looks:[v('suit','Navy suit'),v('track','Red track jacket'),v('hoodie','Gray hoodie')]},
- {id:'braids',label:'Braids',asset:'characters',row:1,looks:[v('suit','Navy suit'),v('track','Red track jacket'),v('hoodie','Gray hoodie')]},
- {id:'waves',label:'Wavy hair',asset:'characters',row:2,looks:[v('suit','Navy suit'),v('track','Red track jacket'),v('hoodie','Gray hoodie')]},
+ {id:'close-cut',label:'Obama',publicFigure:true,asset:'characters',row:0,looks:[v('suit','Navy suit'),v('track','Red track jacket'),v('hoodie','Gray hoodie'),v4(0,'suit','Navy suit','maga')]},
+ {id:'braids',label:'Braids',asset:'characters',row:1,looks:[v('suit','Navy suit'),v('track','Red track jacket'),v('hoodie','Gray hoodie'),v4(1,'suit','Navy suit','maga')]},
+ {id:'waves',label:'Wavy hair',asset:'characters',row:2,looks:[v('suit','Navy suit'),v('track','Red track jacket'),v('hoodie','Gray hoodie'),v4(2,'suit','Navy suit','maga')]},
  {id:'mustache',label:'Mustache',asset:'characters2',row:0,looks:[v('flannel','Red flannel'),v('canvas-jacket','Canvas jacket'),v('flannel','Red flannel','maga')]},
  {id:'brunette',label:'Brunette',asset:'characters2',row:1,looks:[v('denim','Denim shirt'),v('cream-blazer','Cream blazer'),v('denim','Denim shirt','maga')]},
  {id:'trump',label:'Trump',publicFigure:true,asset:'characters2',row:2,looks:[v('red-tie-suit','Navy suit / red tie'),v('golf-polo','Black golf polo'),v('red-tie-suit','Navy suit / red tie','maga')]},
@@ -42,14 +45,19 @@ function encode(t){
  if(!valid(t))throw Error('Unknown or unavailable illustrated trait combination');
  const f=portraits.findIndex(p=>p.id===t.face),p=portraits[f];
  const o=p.looks.indexOf(variant(p,t)),s=scenes.findIndex(x=>x[0]===t.scene);
- return (f<3&&s<4?'art1-':'art2-')+f+o+s;
+ // Versioned codes: art1 = original 36, art2 = expanded catalog, art3 = fourth-look cells.
+ const version=o<3?(f<3&&s<4?'art1-':'art2-'):'art3-';
+ return version+f+o+s;
 }
 function decode(s){
- const m=/^art([12])-([0-8])([0-2])([0-7])$/.exec(s||'');
+ const m=/^art([123])-([0-8])([0-3])([0-7])$/.exec(s||'');
  if(!m)return null;
  const [,version,face,outfit,scene]=m,f=Number(face),o=Number(outfit),b=Number(scene);
  if(version==='1'&&(f>=3||b>=4))return null;
- const p=portraits[f];return make(p,p.looks[o],scenes[b][0]);
+ if(version!=='3'&&o>2)return null;
+ const p=portraits[f];
+ if(!p||!p.looks[o])return null;
+ return make(p,p.looks[o],scenes[b][0]);
 }
 function options(id,t){
  const p=findFace(t.face)||portraits[0];
@@ -87,10 +95,12 @@ function describe(t){
 }
 function plans(t){
  if(!valid(t))throw Error('Unknown illustrated trait');
- const p=findFace(t.face),c=p.looks.indexOf(variant(p,t)),s=scenes.findIndex(x=>x[0]===t.scene),cell=s%4;
+ const p=findFace(t.face),l=variant(p,t),c=p.looks.indexOf(l),s=scenes.findIndex(x=>x[0]===t.scene),cell=s%4;
  // Each atlas is 1254^2. Inset two px from each tile edge to bypass divider artifacts.
+ // Looks drawn in their own atlas override the portrait's asset/row/column.
+ const fg=l.asset||p.asset,col=l.col??c,row=l.row??p.row;
  return [{asset:s<4?'backgrounds':'backgrounds2',rect:[(cell%2)*627+2,Math.floor(cell/2)*627+2,623,623]},
- {asset:p.asset,rect:[c*418+2,p.row*418+2,414,414]}];
+ {asset:fg,rect:[col*418+2,row*418+2,414,414]}];
 }
 // One distinctive starting look per face. Create exposes every valid alternative.
 const presetSpec=[
