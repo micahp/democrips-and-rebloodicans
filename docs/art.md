@@ -6,9 +6,8 @@
 
 This board is the main stylistic reference. New art should match its outline weight, flat cel-shaded color, and trait system. Where other boards or frames disagree with it, this one wins.
 
-## Start Here
+## Early references
 the art direction is based on gta vice city/ Chinatown Wars era gta graphics
-
 
 <img width="300" height="340" alt="image" src="https://github.com/user-attachments/assets/42fc569d-7ee9-4e6f-ac33-6704981af5fe" />
 <img width="460" height="242" alt="image" src="https://github.com/user-attachments/assets/c36f3e8a-b875-41c6-9889-6201ee8e801c" />
