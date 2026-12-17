@@ -23,7 +23,7 @@ const portraits=[
 ];
 const scenes=[
  ['capitol','Capitol'],['palms','Palm sunset'],['city','City overpass'],['desert','Desert sunset'],
- ['broadcast','Broadcast studio'],['main-street','Small-town main street'],['courthouse','Courthouse'],['texas','Texas flag']
+ ['broadcast','Broadcast backdrop'],['main-street','Small-town main street'],['courthouse','Courthouse'],['texas','Texas flag']
 ];
 const headwear=[['none','None'],['maga','Red MAGA cap'],['mask','Black face mask']];
 const findFace=id=>portraits.find(p=>p.id===id);

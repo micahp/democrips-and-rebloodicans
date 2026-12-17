@@ -12,15 +12,16 @@ An illustrated political satire project inspired by Kendrick Lamar’s **Hood Po
 
 ## Start here
 
-Download or clone this repository, then serve it with a static HTTP server (the [picker docs](docs/illustrated-picker.md) call for a static HTTP server). For example, `python -m http.server 8000` from the repository folder, then open http://localhost:8000/index.html. Pick a character or build your own, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same. `npm test` runs the checks.
+Serve the repository over HTTP (for example, `python -m http.server 8000` from the checkout). Open [index.html](index.html) for the standalone character creator. Choose a background, face, outfit, headwear and eyewear, then export the image or share the code. [game.html](game.html) is a separate fictional Texas election demo; a portrait is optional.
 
-![Nine illustrated portraits from the current PFP picker](art/illustrated/expanded-preview.jpg)
+![Actual runtime combinations using independently illustrated heads, garments, hats and glasses](art/modular/preview.jpg)
 
-The [illustrated character picker](docs/illustrated-picker.md) has nine portrait identities, 27 illustrated outfit/headwear variants and eight backgrounds (216 combinations). The [legacy procedural character kit](docs/characters.md) remains available separately.
+The [character creator](docs/illustrated-picker.md) has two catalogs: 1,152 combinations of independently selectable illustrated layers, and 216 signature portrait variants preserved from the previous picker. Signature portraits include Obama, Trump, the masked Ye interview look, and other character identities. The [legacy procedural prototype](legacy-character-picker.html) remains an archive.
 
-The local experiment uses a simulated opponent and resets on reload. Multiplayer, persistence, permanent loss, blockchain and payments remain design work.
+Run `npm test` for model and controller tests. The local election prototype still uses a simulated opponent and resets on reload. Multiplayer, persistence, permanent loss, blockchain and payments remain design work.
 
 The archive includes third-party reference material and AI illustrations. Inclusion records the creative process. It grants no commercial rights to source images, likenesses or marks. Check attribution, usage rights and context before distribution or minting.
+
 
 ## Main stylistic reference
 

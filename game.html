@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas election demo · Democrips &amp; Rebloodicans</title><link rel="stylesheet" href="css/creator.css">
+<style>
+.game{max-width:900px;margin:0 auto;padding:40px 32px 56px}.game h1{font:900 clamp(40px,6vw,74px)/1.05 Georgia,serif;letter-spacing:-.055em;margin-bottom:8px}.game>p{color:var(--muted);margin-bottom:30px}.board{display:grid;grid-template-columns:1fr 1.2fr;gap:28px}.board section{border-top:3px solid var(--ink);padding-top:16px}.board h2{font:700 26px Georgia,serif;margin-bottom:16px}.candidate{display:flex;gap:12px;align-items:center;margin-bottom:18px}.avatar-slot{width:65px;height:65px;border:2px solid var(--ink);border-radius:50%;overflow:hidden;background:#ddd0b9;flex-shrink:0;display:grid;place-items:center}.avatar-slot canvas{width:100%;height:100%}.avatar-slot>span{font-weight:800;font-size:13px;color:var(--muted)}.board label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:14px 0 6px}.board select{width:100%;padding:10px;font:inherit;border:var(--border);background:var(--panel);color:var(--ink)}.board button{width:100%;margin:5px 0;text-align:left}.game-stats{background:var(--blue);color:#fff8ed;padding:16px;font-weight:800;margin-bottom:8px}.result{font:700 23px Georgia,serif;margin:12px 0}.game-log{padding-left:22px;font-size:14px;color:var(--muted)}.game-note{font-size:13px;color:var(--muted);margin-top:10px}.board .change-portrait{font-weight:650;font-size:14px;color:var(--blue)}
+@media(max-width:720px){.game{padding:26px 18px}.board{grid-template-columns:1fr;gap:18px}}
+</style></head>
+<body><header class="site-header"><a class="brand" href="index.html">DEMOCRIPS <span>&amp;</span><br>REBLOODICANS</a><nav aria-label="Products"><a href="index.html">Character creator</a><a href="game.html" aria-current="page">Game demo</a></nav></header>
+<main class="game"><h1>Run for governor.</h1><p>Texas election demo · Four days. A rival with six votes. Can you get seven?</p>
+<div class="board">
+ <section><h2>Your campaign</h2>
+  <div class="candidate"><div class="avatar-slot"><span id="avatar-fallback">You</span><canvas id="game-portrait" hidden role="img" width="128" height="128"></canvas></div><div><strong id="candidate-name">Your fictional candidate</strong><div><a id="change-portrait" class="change-portrait" href="index.html">Choose an optional portrait ↗</a></div></div></div>
+  <p class="game-note" id="portrait-status" role="status"></p>
+  <label for="party">Affiliation</label><select id="party"><option>Independent</option><option>Democrips</option><option>Rebloodicans</option></select>
+  <label for="pledge">First pledge</label><select id="pledge"><option>Raise the minimum wage</option><option>Cut business taxes</option><option>Publish every donation</option></select>
+  <p class="game-note">Any portrait can run on any platform. The artwork never changes vote math.</p>
+ </section>
+ <section><h2>Work the campaign</h2><div aria-live="polite"><div id="stats" class="game-stats"></div><div id="result" class="result"></div></div>
+  <button id="walk">Knock on doors · +1 vote</button>
+  <button id="shift">Work a shift · +$100</button>
+  <button id="deal">Take a donation · +$200, −1 vote (need 2)</button>
+  <button id="ad">Run a radio ad · −$100, +4 votes</button>
+  <ol id="log" class="game-log"></ol><button id="reset">Start over</button><p class="game-note">One action per day. Your ballot is the first vote. A tie triggers a runoff outside this demo. Reloading clears the race.</p>
+ </section>
+</div></main>
+<script src="js/game-model.js"></script><script src="js/illustrated-art.js"></script><script src="art/modular/catalog.js"></script><script src="js/pfp.js"></script><script src="js/pfp-renderer.js"></script><script src="js/game.js"></script>
+</body></html>

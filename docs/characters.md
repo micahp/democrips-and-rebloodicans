@@ -12,7 +12,7 @@ Reusable portrait traits in the GTA Vice City / Chinatown Wars direction from [d
 
 ## Run it
 
-- Open [index.html](../index.html). **Choose** shows the base characters. **Create** has a control for every trait, plus a seed box, Shuffle and Download PNG (2048 px). The pick shows in the campaign panel and is saved in the address (`#c=v2-…`; older `v1-` links still open), so a link opens the same character.
+- Open [legacy-character-picker.html](../legacy-character-picker.html). **Choose** shows the base characters. **Create** has a control for every trait, plus a seed box, Shuffle and Download PNG (2048 px). The pick shows in the campaign panel and is saved in the address (`#c=v2-…`; older `v1-` links still open), so a link opens the same character.
 - `npm test` runs the checks in `tests/` (Node 18 or newer, no install).
 - `npm run layers` rebuilds `art/traits/` and `art/incoming/character-kit-01/` from the code.
 
