@@ -68,32 +68,101 @@
   }
 
   // ---------- palettes ----------
+  // base / shade / light for planes, deep for the darkest core shadows, lip for the mouth.
   var SKIN = {
-    porcelain: { label: 'Porcelain', base: '#f0c8a2', shade: '#cb9572', light: '#fbe2c8' },
-    peach: { label: 'Peach', base: '#e2a676', shade: '#b4724c', light: '#f3c79e' },
-    olive: { label: 'Olive', base: '#c68e5f', shade: '#94603b', light: '#dcae7f' },
-    bronze: { label: 'Bronze', base: '#a56b43', shade: '#74472a', light: '#c38b5d' },
-    umber: { label: 'Umber', base: '#7b4a2e', shade: '#52301c', light: '#97643f' },
-    ebony: { label: 'Ebony', base: '#5a3521', shade: '#3a2113', light: '#77492e' }
+    porcelain: { label: 'Porcelain', base: '#efc39b', shade: '#b87b58', light: '#fbe0c2', deep: '#8f5a40', lip: '#c47466', ink: '#5c2a25' },
+    peach: { label: 'Peach', base: '#dea06f', shade: '#9e5d3b', light: '#f1c294', deep: '#74412a', lip: '#b05d50', ink: '#4f2218' },
+    olive: { label: 'Olive', base: '#c08757', shade: '#7c4b2c', light: '#d9a978', deep: '#5e3820', lip: '#9b5a46', ink: '#3f2013' },
+    bronze: { label: 'Bronze', base: '#a2683f', shade: '#603720', light: '#be8657', deep: '#472815', lip: '#7f4433', ink: '#2f160c' },
+    umber: { label: 'Umber', base: '#7d4c2e', shade: '#442615', light: '#946139', deep: '#321b0e', lip: '#5f3022', ink: '#200f07' },
+    ebony: { label: 'Ebony', base: '#5e3822', shade: '#311b0e', light: '#76492d', deep: '#22120a', lip: '#47241a', ink: '#170a04' }
   };
   var HAIR = {
-    black: { label: 'Black', base: '#2a211c', shade: '#120d0a', light: '#4a3b31' },
-    brown: { label: 'Brown', base: '#563521', shade: '#331e12', light: '#7a5034' },
-    auburn: { label: 'Auburn', base: '#86401f', shade: '#57240f', light: '#ad5b31' },
-    blond: { label: 'Blond', base: '#cfa45c', shade: '#97713a', light: '#e8c985' },
-    gray: { label: 'Gray', base: '#9b958d', shade: '#68635c', light: '#c6c0b6' },
-    white: { label: 'White', base: '#dcd5c8', shade: '#a59d90', light: '#f4efe5' }
+    black: { label: 'Black', base: '#2a2224', shade: '#120d0e', light: '#5b5163' },
+    brown: { label: 'Brown', base: '#563521', shade: '#311c10', light: '#7c5236' },
+    auburn: { label: 'Auburn', base: '#86401f', shade: '#55230e', light: '#b05e33' },
+    blond: { label: 'Blond', base: '#c99c55', shade: '#8f6934', light: '#e6c683' },
+    gray: { label: 'Gray', base: '#958f87', shade: '#625d57', light: '#c3bdb3' },
+    white: { label: 'White', base: '#d8d1c4', shade: '#9f978a', light: '#f3eee4' }
   };
+  var RIM = '#a9c3dc';
+
+  // Small deterministic generator for brush marks, so every layer exports identically.
+  function prng(str) {
+    var h = 2166136261;
+    for (var i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return function () { h = Math.imul(h ^ (h >>> 15), 2246822507); h = Math.imul(h ^ (h >>> 13), 3266489909); h ^= h >>> 16; return (h >>> 0) / 4294967296; };
+  }
+  // Roughen a polyline the way a dry brush breaks an edge.
+  function jag(list, amp, seed) {
+    var r = prng(seed), out = [];
+    for (var i = 0; i < list.length; i++) {
+      out.push(list[i]);
+      var b = list[i + 1];
+      if (!b) break;
+      var a = list[i], dx = b[0] - a[0], dy = b[1] - a[1], len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var steps = Math.max(1, Math.floor(len / 26));
+      for (var k = 1; k < steps; k++) {
+        var t = k / steps, o = (r() - .5) * 2 * amp;
+        out.push([a[0] + dx * t - dy / len * o, a[1] + dy * t + dx / len * o]);
+      }
+    }
+    return out;
+  }
+  // Short parallel ink strokes inside a box, used in shadow planes.
+  function hatch(x0, y0, x1, y1, gap, slope, len, seed) {
+    var r = prng(seed), d = '';
+    for (var x = x0; x < x1; x += gap) for (var y = y0 + (r() * gap); y < y1; y += gap * 1.6) {
+      var l = len * (.6 + r() * .6), jx = x + (r() - .5) * gap * .6;
+      d += 'M' + n(jx) + ',' + n(y) + 'l' + n(l) + ',' + n(-l * slope);
+    }
+    return d;
+  }
+
+  // Back light along the shadow side of a shape: the shape's own outline, nudged inward and
+  // clipped to its right half, in the colour of the scene behind it.
+  function rim(ctx, d, name, w, dx, minX, op) {
+    var a = clip(ctx, name + 'a', d), b = clip(ctx, name + 'b', typeof minX === 'string' ? minX : 'M' + minX + ',-100H1200V1200H' + minX + 'Z');
+    return '<defs>' + a.def + b.def + '</defs>' + g(g('<path d="' + d + '" fill="none" stroke="' + (ctx.rim || RIM) + '" stroke-width="' + w + '" transform="translate(' + (-dx) + ' 2)"' + (op ? ' opacity="' + op + '"' : '') + '/>', 'clip-path="' + b.url + '"'), 'clip-path="' + a.url + '"');
+  }
+  // Cel-shaded hair mass: base, a hard shadow side, a black core, a sharp shine and the back light.
+  function hairMass(ctx, d, w, name) {
+    var c = ctx.hair, cl = clip(ctx, name, d), light = c === HAIR.white || c === HAIR.gray || c === HAIR.blond;
+    return '<defs>' + cl.def + '</defs>' + fill(d, c.base) + g(
+      fill(poly(jag([[566, 120], [600, 260], [630, 380], [626, 560], [610, 900]], 8, name + 's').concat([[900, 900], [900, 120]])), c.shade) +
+      fill(poly(jag([[650, 150], [676, 300], [692, 460], [700, 900]], 6, name + 'k').concat([[900, 900], [900, 150]])), light ? c.shade : INK, 'opacity="' + (light ? .8 : .6) + '"') +
+      fill(poly(jag([[396, 318], [430, 252], [482, 208], [548, 186], [574, 192], [512, 222], [454, 266], [418, 330]], 3, name + 'h')), c.light) +
+      line('M462,232Q500,206 540,198', 5, light ? '#fff' : ctx.rim || RIM, 'opacity=".55"'),
+      'clip-path="' + cl.url + '"') + rim(ctx, d, name + 'r', 30, 13, 580, .85) + line(d, w);
+  }
 
   // ---------- head geometry ----------
-  // Right half outlines, top centre to chin. hw = half width at the temples.
+  // Right half outlines, top centre to chin. hw = half width at the temples (fits hair and hats),
+  // ear = outer x of the ear line, neck = half width of the neck, hollow = cheek hollow strength.
   var HEADS = {
-    square: { top: 205, hw: 156, ear: 668, chin: 658, pts: [[512, 205], [590, 214], [646, 258], [668, 336], [668, 432], [661, 500], [644, 562], [610, 612], [562, 646], [512, 658]] },
-    oval: { top: 200, hw: 156, ear: 666, chin: 664, pts: [[512, 200], [590, 210], [648, 258], [670, 338], [666, 432], [652, 508], [624, 578], [578, 632], [512, 664]] },
-    round: { top: 210, hw: 166, ear: 676, chin: 650, pts: [[512, 210], [600, 220], [660, 272], [680, 356], [676, 446], [656, 526], [614, 596], [562, 636], [512, 650]] },
-    long: { top: 190, hw: 146, ear: 656, chin: 684, pts: [[512, 190], [584, 198], [638, 246], [658, 326], [656, 432], [648, 520], [628, 600], [586, 656], [512, 684]] }
+    square: { label: 'Square jaw', tier: 'common', top: 205, hw: 156, ear: 668, chin: 664, neck: 72, hollow: .35,
+      pts: [[512, 205], [590, 214], [646, 258], [668, 336], [670, 432], [668, 512], [656, 578], [624, 628], [570, 656], [512, 664]] },
+    oval: { label: 'Oval', tier: 'common', top: 200, hw: 156, ear: 666, chin: 666, neck: 64, hollow: .5,
+      pts: [[512, 200], [590, 210], [648, 258], [670, 338], [666, 432], [652, 508], [624, 578], [578, 634], [512, 666]] },
+    round: { label: 'Round', tier: 'common', top: 210, hw: 168, ear: 680, chin: 654, neck: 74, hollow: .1,
+      pts: [[512, 210], [600, 220], [662, 272], [682, 356], [684, 448], [670, 530], [632, 598], [576, 640], [512, 654]] },
+    long: { label: 'Long', tier: 'uncommon', top: 188, hw: 144, ear: 654, chin: 688, neck: 58, hollow: .8,
+      pts: [[512, 188], [584, 196], [636, 244], [656, 326], [654, 432], [646, 522], [626, 604], [584, 660], [512, 688]] },
+    heart: { label: 'Heart', tier: 'uncommon', top: 198, hw: 166, ear: 674, chin: 674, neck: 60, hollow: .6,
+      pts: [[512, 198], [598, 206], [658, 252], [680, 330], [676, 420], [656, 500], [622, 570], [578, 626], [538, 664], [512, 674]] },
+    angular: { label: 'High cheekbones', tier: 'uncommon', top: 210, hw: 144, ear: 674, chin: 670, neck: 62, hollow: 1,
+      pts: [[512, 210], [578, 218], [628, 258], [654, 330], [676, 444], [664, 514], [630, 584], [584, 638], [542, 664], [512, 670]] },
+    broad: { label: 'Broad', tier: 'uncommon', top: 212, hw: 166, ear: 684, chin: 678, neck: 88, hollow: 0,
+      pts: [[512, 212], [596, 220], [656, 266], [678, 344], [686, 440], [692, 522], [680, 592], [642, 642], [582, 670], [512, 678]] }
   };
   function headPath(h) { return smooth(mirror(h.pts)); }
+  // x of the right edge of the head at height y.
+  function edgeAt(h, y) {
+    var p = h.pts;
+    if (y <= p[0][1]) return p[0][0];
+    for (var i = 1; i < p.length; i++) if (y <= p[i][1]) { var t = (y - p[i - 1][1]) / (p[i][1] - p[i - 1][1]); return p[i - 1][0] + (p[i][0] - p[i - 1][0]) * t; }
+    return 512;
+  }
   // Transform that fits hair and headwear drawn for the square head onto any head.
   function fit(ctx) {
     var h = ctx.head;
@@ -105,23 +174,49 @@
   var SLOTS = ['background', 'headBack', 'hairBack', 'neck', 'clothing', 'head', 'face', 'facialHair', 'mask', 'collar', 'jewelry', 'earrings', 'hairFront', 'eyewear', 'headwear', 'signal'];
 
   // ---------- backgrounds ----------
+  // Painted streaks like the interview's set: wavy bands of close values, quiet behind the eyes.
   function bgFlat(c) { return '<rect width="1024" height="1024" fill="' + c + '"/>'; }
+  function streak(y, h, rise, seed, color, op) {
+    var r = prng(seed), top = [], bot = [];
+    for (var x = -80; x <= 1104; x += 92) {
+      var w = Math.sin(x / 170 + r() * 2) * 18;
+      top.push([x, y - (x / 1024) * rise + w + (r() - .5) * 10]);
+      bot.push([x, y + h - (x / 1024) * rise + w * .7 + (r() - .5) * 14]);
+    }
+    return fill(smooth(top.concat(bot.reverse())), color, op ? 'opacity="' + op + '"' : '');
+  }
+  function streaks(id, list) {
+    return list.map(function (s, i) { return streak(s[0], s[1], s[2], id + i, s[3], s[4]); }).join('');
+  }
+  // The colour each scene throws back onto the figure (rim light) — Vice City dusk logic.
+  var BG_LIGHT = {
+    'water-tower': '#7ff0dc', 'port-cranes': '#ffb36b', courthouse: '#dcefff', 'capitol-dome': '#7fb8ff', 'the-block': '#ff8f60',
+    ranch: '#ffd47a', 'gulf-palms': '#ff7fbf', broadcast: '#8cc8ff', 'flat-sand': '#fff0c4', 'flat-slate': '#9fd6ec'
+  };
+  // Comic halftone in the lower corner of every scene.
+  function halftone(ctx, color) {
+    var p = '<pattern id="' + ctx.uid + '-dots" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="9" cy="9" r="4" fill="' + color + '"/></pattern>' +
+      '<radialGradient id="' + ctx.uid + '-dotm" cx="1" cy="1" r="1"><stop offset="0" stop-color="#fff"/><stop offset=".75" stop-color="#fff" stop-opacity="0"/></radialGradient>' +
+      '<mask id="' + ctx.uid + '-dotk"><rect width="1024" height="1024" fill="url(#' + ctx.uid + '-dotm)"/></mask>';
+    return '<defs>' + p + '</defs><rect width="1024" height="1024" fill="url(#' + ctx.uid + '-dots)" mask="url(#' + ctx.uid + '-dotk)" opacity=".28"/>';
+  }
   var BACKGROUNDS = [
     { id: 'water-tower', label: 'Water tower', tier: 'common', draw: function () {
-      var dark = '#2d5a57';
-      return bgFlat('#4f8f8a') +
+      var dark = '#20403f';
+      return bgFlat('#2e8a83') + streaks('wt', [[40, 120, 140, '#3fa79c'], [210, 70, 120, '#24746e'], [700, 130, 90, '#46b0a3', .8], [880, 160, 60, '#1f615c']]) +
         fill(poly([[0, 1024], [0, 860], [60, 846], [120, 862], [180, 840], [240, 858], [300, 850], [300, 1024]]), dark) +
         fill(poly([[724, 1024], [724, 860], [800, 838], [880, 852], [960, 834], [1024, 846], [1024, 1024]]), dark) +
         g(fill(smooth([[800, 560], [836, 520], [890, 508], [944, 520], [980, 560], [980, 640], [800, 640]]), dark) +
           fill(poly([[816, 640], [964, 640], [956, 664], [824, 664]]), dark) +
           line('M832,664L806,880M948,664L974,880M890,664L890,880M818,760L962,760M810,840L970,840', 12, dark) +
           line('M820,680L960,830M960,680L820,830', 6, dark) +
-          fill(poly([[884, 470], [896, 470], [904, 508], [876, 508]]), dark));
+          fill(poly([[884, 470], [896, 470], [904, 508], [876, 508]]), dark) +
+          fill(poly([[820, 548], [860, 522], [850, 620], [818, 628]]), '#5d9a94', 'opacity=".5"'));
     } },
     { id: 'port-cranes', label: 'Port cranes', tier: 'common', draw: function () {
-      var dark = '#6e3b2c';
-      return bgFlat('#d7834f') + fill('M0,0H1024V300H0Z', '#e09a62') +
-        fill(poly([[0, 1024], [0, 880], [1024, 880], [1024, 1024]]), '#7c4535') +
+      var dark = '#5a2d21';
+      return bgFlat('#dc6a3a') + streaks('pc', [[-20, 150, 120, '#c9456a'], [150, 80, 100, '#e98a4a'], [300, 60, 100, '#f2b25a', .9], [660, 110, 80, '#ef8f48', .8], [820, 140, 60, '#b8482f']]) +
+        fill(poly([[0, 1024], [0, 880], [1024, 880], [1024, 1024]]), '#6a3729') +
         line('M60,880L60,520M130,880L130,520M60,520L330,520M30,520L60,470L130,470L130,520M95,520L300,600M60,700L130,700', 16, dark) +
         line('M60,600L130,700M130,600L60,700M60,780L130,880M130,780L60,880', 6, dark) +
         line('M900,880L900,560M960,880L960,560M720,560L1024,560M900,560L930,500L960,560M960,640L760,560', 16, dark) +
@@ -130,42 +225,45 @@
         fill(poly([[1024, 880], [790, 880], [790, 846], [870, 846], [870, 820], [1024, 820]]), dark);
     } },
     { id: 'courthouse', label: 'Courthouse', tier: 'uncommon', draw: function () {
-      var dark = '#8ea4b6', darker = '#6f879b';
+      var dark = '#71889c', darker = '#55697d';
       var cols = '';
-      [40, 110, 180, 250, 774, 844, 914, 984].forEach(function (x) { cols += fill('M' + (x - 18) + ',640H' + (x + 18) + 'V900H' + (x - 18) + 'Z', darker); });
-      return bgFlat('#b8c9d6') +
+      [40, 110, 180, 250, 774, 844, 914, 984].forEach(function (x) { cols += fill('M' + (x - 18) + ',640H' + (x + 18) + 'V900H' + (x - 18) + 'Z', darker) + fill('M' + (x - 18) + ',640H' + (x - 6) + 'V900H' + (x - 18) + 'Z', '#8ea3b5'); });
+      return bgFlat('#9fb3c4') + streaks('ch', [[30, 140, 120, '#b1c3d1'], [230, 60, 100, '#91a6b8'], [560, 60, 60, '#a8bccb', .7]]) +
         fill(poly([[-40, 640], [512, 470], [1064, 640]]), dark) + fill('M0,620H1024V650H0Z', darker) +
         cols + fill('M0,900H1024V1024H0Z', darker) + fill('M0,880H1024V910H0Z', dark);
     } },
     { id: 'capitol-dome', label: 'Capitol dome', tier: 'uncommon', draw: function () {
-      var dark = '#2f4c74';
-      return bgFlat('#46699a') +
+      var dark = '#243e62';
+      return bgFlat('#2e5ca6') + streaks('cd', [[20, 160, 140, '#4374c2'], [240, 50, 120, '#244c8c'], [720, 120, 80, '#5a86d0', .8]]) +
         fill(smooth([[60, 700], [80, 560], [150, 490], [230, 470], [310, 490], [380, 560], [400, 700]]), dark) +
         fill('M50,700H410V1024H50Z', dark) + fill('M220,470H240V400H220Z', dark) + fill(smooth([[230, 360], [246, 384], [230, 402], [214, 384]]), dark) +
-        line('M100,720V1000M160,720V1000M220,720V1000M280,720V1000M340,720V1000', 10, '#3b5d8a') +
-        fill('M0,960H1024V1024H0Z', '#253d5e');
+        line('M100,720V1000M160,720V1000M220,720V1000M280,720V1000M340,720V1000', 10, '#33527e') +
+        fill('M0,960H1024V1024H0Z', '#1c304e');
     } },
     { id: 'the-block', label: 'The block', tier: 'common', draw: function () {
-      var mortar = '';
+      var mortar = '', r = prng('brick'), soot = '';
       for (var y = 0; y < 1024; y += 56) {
         mortar += 'M0,' + y + 'H1024';
-        for (var x = (y / 56) % 2 ? 0 : 60; x < 1024; x += 120) mortar += 'M' + x + ',' + y + 'V' + (y + 56);
+        for (var x = (y / 56) % 2 ? 0 : 60; x < 1024; x += 120) {
+          mortar += 'M' + x + ',' + y + 'V' + (y + 56);
+          if (r() < .22) soot += 'M' + (x + 6) + ',' + (y + 6) + 'h' + (100 + r() * 8) + 'v44h-' + (100 + r() * 8) + 'Z';
+        }
       }
-      return bgFlat('#9c4a37') + line(mortar, 5, '#7f3829', 'opacity=".8"') +
-        fill('M0,0H1024V180H0Z', '#7f3829', 'opacity=".35"');
+      return bgFlat('#a3442e') + fill(soot, '#7e3121', 'opacity=".7"') + line(mortar, 5, '#652a1d', 'opacity=".85"') +
+        streaks('bl', [[-30, 170, 80, '#5c2418', .45], [830, 220, 40, '#5c2418', .5]]);
     } },
     { id: 'ranch', label: 'Ranch', tier: 'uncommon', draw: function (ctx) {
-      var dark = '#5c3a24';
-      var grad = '<linearGradient id="' + ctx.uid + '-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d98f4a"/><stop offset="1" stop-color="#eac07a"/></linearGradient>';
-      return '<defs>' + grad + '</defs><rect width="1024" height="1024" fill="url(#' + ctx.uid + '-sky)"/>' +
-        fill(poly([[0, 1024], [0, 900], [1024, 880], [1024, 1024]]), '#8b5a32') +
+      var dark = '#4d2f1c';
+      var grad = '<linearGradient id="' + ctx.uid + '-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c47a3a"/><stop offset="1" stop-color="#ddb06a"/></linearGradient>';
+      return '<defs>' + grad + '</defs><rect width="1024" height="1024" fill="url(#' + ctx.uid + '-sky)"/>' + streaks('rn', [[60, 90, 110, '#d69250', .8], [220, 50, 90, '#b86b33', .7]]) +
+        fill(poly([[0, 1024], [0, 900], [1024, 880], [1024, 1024]]), '#7a4d2a') +
         line('M0,930L1024,910M0,980L1024,960', 8, dark) + line('M60,880V1010M260,876V1010M760,870V1000M960,866V1000', 10, dark) +
         line('M880,880L900,520M940,880L920,520M890,720L930,720M884,800L936,800', 10, dark) +
         g(line('M910,520L850,450M910,520L980,470M910,520L960,600M910,520L860,590', 14, dark) + '<circle cx="910" cy="520" r="18" fill="' + dark + '"/>');
     } },
     { id: 'gulf-palms', label: 'Gulf palms', tier: 'rare', draw: function (ctx) {
-      var dark = '#3b2442';
-      var grad = '<linearGradient id="' + ctx.uid + '-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a8f"/><stop offset=".7" stop-color="#d4708a"/><stop offset="1" stop-color="#e9a06b"/></linearGradient>';
+      var dark = '#2e1b35';
+      var grad = '<linearGradient id="' + ctx.uid + '-dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3c7c"/><stop offset=".7" stop-color="#c8607c"/><stop offset="1" stop-color="#e2905c"/></linearGradient>';
       function palm(x, y, h, s) {
         var top = [x + s * 30, y - h];
         var fr = '';
@@ -175,176 +273,324 @@
         return line('M' + x + ',' + y + 'Q' + (x + s * 10) + ',' + (y - h / 2) + ' ' + top[0] + ',' + top[1], 22, dark) + fr;
       }
       return '<defs>' + grad + '</defs><rect width="1024" height="1024" fill="url(#' + ctx.uid + '-dusk)"/>' +
+        streaks('gp', [[60, 80, 120, '#7050a0', .6], [250, 40, 100, '#a3587e', .6], [720, 60, 70, '#e3a06a', .5]]) +
         palm(110, 1024, 520, 1) + palm(930, 1024, 600, -1) + fill('M0,960H1024V1024H0Z', dark);
     } },
     { id: 'broadcast', label: 'Broadcast streaks', tier: 'epic', draw: function () {
-      return bgFlat('#284a92') +
-        fill('M-60,170C200,90 420,210 700,120C860,70 980,110 1100,60L1100,190C900,240 700,190 470,280C260,360 80,280 -60,330Z', '#9fbfe6') +
-        fill('M-60,420C180,360 360,470 620,400C820,350 960,420 1100,380L1100,470C900,520 760,460 560,520C330,590 120,500 -60,560Z', '#e9efe9', 'opacity=".85"') +
+      return bgFlat('#22428a') +
+        streaks('bc', [[60, 90, 150, '#2f56a8'], [130, 110, 160, '#9fbfe6'], [300, 40, 150, '#2f56a8', .8], [400, 90, 140, '#e9efe9', .85], [560, 50, 120, '#9fbfe6', .7]]) +
         fill('M560,1100C700,900 820,760 1100,640L1100,1100Z', '#b72c3f') +
         fill('M700,1100C820,980 900,880 1100,820L1100,1100Z', '#8c1f30') +
         line('M512,0V1024M0,512H1024', 6, INK, 'opacity=".55"');
     } },
-    { id: 'flat-sand', label: 'Flat sand', tier: 'common', draw: function () { return bgFlat('#d7c39a'); } },
-    { id: 'flat-slate', label: 'Flat slate', tier: 'common', draw: function () { return bgFlat('#5f6b73'); } }
+    { id: 'flat-sand', label: 'Flat sand', tier: 'common', draw: function () {
+      return bgFlat('#cbb68c') + streaks('fs', [[80, 160, 120, '#d6c39b', .8], [700, 200, 80, '#bba478', .7]]);
+    } },
+    { id: 'flat-slate', label: 'Flat slate', tier: 'common', draw: function () {
+      return bgFlat('#4a5f73') + streaks('fl', [[60, 150, 120, '#5a7389', .8], [720, 200, 80, '#3c4e60', .8]]);
+    } }
   ];
+
+  // ---------- face features ----------
+  // Proportions are traits, so twelve people don't share one face. The eye line stays fixed
+  // (hats and glasses rely on it); everything below it moves with the nose and mouth traits.
+  var EYE_TYPES = {
+    almond: { label: 'Almond', tier: 'common', w: 34, h: 15, hl: 9, tilt: -2, crease: 14, socket: .5, iris: 12 },
+    hooded: { label: 'Hooded', tier: 'common', w: 34, h: 12, hl: 8, tilt: 2, crease: 0, hood: 1, socket: .6, iris: 12 },
+    round: { label: 'Round', tier: 'common', w: 30, h: 19, hl: 11, tilt: 0, crease: 16, socket: .4, iris: 12.5 },
+    narrow: { label: 'Narrow', tier: 'uncommon', w: 36, h: 10, hl: 6, tilt: -6, crease: 10, socket: .4, iris: 11 },
+    'deep-set': { label: 'Deep-set', tier: 'uncommon', w: 31, h: 13, hl: 8, tilt: 0, crease: 0, socket: 1, iris: 11.5 },
+    downturned: { label: 'Downturned', tier: 'uncommon', w: 34, h: 14, hl: 8, tilt: 8, crease: 12, socket: .6, iris: 12 }
+  };
+  var BROW_TYPES = {
+    straight: { label: 'Straight', tier: 'common', y: 0, len: 46, ti: 15, to: 8, arch: 4, peak: .6 },
+    arched: { label: 'Arched', tier: 'common', y: -6, len: 46, ti: 13, to: 6, arch: 14, peak: .62 },
+    thick: { label: 'Thick', tier: 'common', y: 2, len: 50, ti: 24, to: 13, arch: 6, peak: .55, bushy: 1 },
+    thin: { label: 'Thin', tier: 'uncommon', y: -8, len: 44, ti: 8, to: 4, arch: 10, peak: .6 },
+    angled: { label: 'Angled', tier: 'uncommon', y: -2, len: 48, ti: 15, to: 7, arch: 16, peak: .74, sharp: 1 },
+    heavy: { label: 'Low and heavy', tier: 'uncommon', y: 10, len: 50, ti: 22, to: 14, arch: 2, peak: .5, bushy: 1 }
+  };
+  var NOSE_TYPES = {
+    straight: { label: 'Straight', tier: 'common', tip: 518, w: 30, hook: 0, bridge: 10 },
+    broad: { label: 'Broad', tier: 'common', tip: 522, w: 44, hook: 0, bridge: 16, round: 1 },
+    aquiline: { label: 'Aquiline', tier: 'uncommon', tip: 532, w: 32, hook: 12, bridge: 10 },
+    button: { label: 'Button', tier: 'common', tip: 504, w: 28, hook: -4, bridge: 8, round: 1 },
+    long: { label: 'Long', tier: 'uncommon', tip: 544, w: 30, hook: 4, bridge: 9 },
+    wide: { label: 'Wide bridge', tier: 'common', tip: 516, w: 48, hook: 0, bridge: 22, round: 1 }
+  };
+  var MOUTH_TYPES = {
+    even: { label: 'Even', tier: 'common', w: 48, ut: 9, lt: 13, gap: 64, cd: 2 },
+    full: { label: 'Full', tier: 'common', w: 50, ut: 15, lt: 20, gap: 66, cd: 2 },
+    thin: { label: 'Thin', tier: 'common', w: 46, ut: 4, lt: 7, gap: 62, cd: 0 },
+    wide: { label: 'Wide', tier: 'uncommon', w: 62, ut: 9, lt: 13, gap: 66, cd: 3 },
+    small: { label: 'Small', tier: 'uncommon', w: 36, ut: 10, lt: 13, gap: 62, cd: 2 },
+    downturned: { label: 'Downturned', tier: 'uncommon', w: 50, ut: 7, lt: 13, gap: 66, cd: 10 }
+  };
+  var EXPR = {
+    steady: { label: 'Steady', tier: 'common', lid: .12, squint: 0, bi: 0, bo: 0, curve: 2, cl: 0, cr: 0 },
+    stern: { label: 'Stern', tier: 'common', lid: .22, squint: .15, bi: 12, bo: -4, arch: -6, curve: -1, cl: 5, cr: 5, press: .55, furrow: 1 },
+    smug: { label: 'Smug', tier: 'uncommon', lid: .36, squint: .1, bi: 2, bo: 0, raiseL: -14, curve: 1, cl: 4, cr: -11 },
+    tired: { label: 'Tired', tier: 'uncommon', lid: .48, squint: 0, bi: -8, bo: 7, curve: -2, cl: 6, cr: 6, bags: 1 },
+    intense: { label: 'Intense', tier: 'rare', lid: 0, squint: .42, bi: 17, bo: -8, arch: -4, curve: 0, cl: 2, cr: 2, press: .45, furrow: 1 },
+    grin: { label: 'Grin', tier: 'rare', lid: .1, squint: .45, bi: -4, bo: -6, curve: 12, cl: -12, cr: -12, open: 1, widen: 8 }
+  };
+  // Where the nose and mouth land for this person.
+  function geom(ctx) {
+    if (ctx._geom) return ctx._geom;
+    var t = ctx.traits, N = NOSE_TYPES[t.nose] || NOSE_TYPES.straight, M = MOUTH_TYPES[t.mouth] || MOUTH_TYPES.even;
+    var tip = N.tip + (ctx.head.chin - 664) * .3;
+    ctx._geom = { tip: tip, nw: N.w, my: tip + M.gap, mw: M.w, lip: M.lt * 1.6 };
+    return ctx._geom;
+  }
 
   // ---------- head, neck and ears ----------
   function drawNeck(ctx) {
-    var s = ctx.skin;
-    var d = poly([[446, 590], [578, 590], [594, 790], [430, 790]]);
+    var s = ctx.skin, h = ctx.head, w = h.neck;
+    var d = poly([[512 - w, 560], [512 + w, 560], [512 + w + 16, 800], [512 - w - 16, 800]]);
     var c = clip(ctx, 'neck', d);
+    var jaw = h.pts.filter(function (p) { return p[1] > 540; }).map(function (p) { return [p[0], p[1] + 44]; });
+    var cast = mirror([[512, 520], [720, 520]].concat(jaw));
     return '<defs>' + c.def + '</defs>' + fill(d, s.base) +
-      g(fill(poly([[540, 590], [600, 590], [600, 800], [556, 800], [548, 700]]), s.shade) +
-        fill(smooth([[430, 600], [512, 690], [600, 600], [600, 560], [430, 560]]), s.shade), 'clip-path="' + c.url + '"') +
-      line('M446,600L432,760M578,600L592,760', 9);
+      g(fill(poly([[530, 560], [700, 560], [700, 810], [560, 810], [548, 700]]), s.shade) +
+        fill(poly(cast), s.ink) +
+        fill(poly([[512 - w + 8, h.chin + 70], [512 - w + 30, h.chin + 64], [512 - w + 18, 790], [512 - w + 4, 790]]), s.light, 'opacity=".7"'), 'clip-path="' + c.url + '"') + rim(ctx, d, 'nrim', 30, 14, 'M540,500H900V760H540Z', .85) +
+      line('M' + (512 - w) + ',600L' + (512 - w - 14) + ',780M' + (512 + w) + ',600L' + (512 + w + 14) + ',780', 10);
   }
-  function drawEar(cx, side, s) {
-    // side = 1 for viewer-right ear
-    var p = [[cx - side * 6, 392], [cx + side * 26, 382], [cx + side * 42, 410], [cx + side * 38, 456], [cx + side * 24, 500], [cx - side * 8, 508]];
+  function drawEar(ctx, cx, side) {
+    var s = ctx.skin;
+    var p = [[cx - side * 6, 394], [cx + side * 24, 380], [cx + side * 42, 404], [cx + side * 40, 452], [cx + side * 26, 496], [cx + side * 4, 512], [cx - side * 10, 506]];
     var d = smooth(p, false) + 'Z';
-    return shape(d, side > 0 ? s.shade : s.base, 9) +
-      line('M' + (cx + side * 8) + ',408Q' + (cx + side * 30) + ',414 ' + (cx + side * 24) + ',452Q' + (cx + side * 16) + ',470 ' + (cx + side * 8) + ',482', 5);
+    var inner = 'M' + (cx + side * 8) + ',410Q' + (cx + side * 30) + ',414 ' + (cx + side * 26) + ',452Q' + (cx + side * 18) + ',474 ' + (cx + side * 6) + ',486';
+    return shape(d, side > 0 ? s.shade : s.base, 10) +
+      fill(poly([[cx + side * 4, 418], [cx + side * 20, 420], [cx + side * 18, 470], [cx + side * 4, 478]]), side > 0 ? s.deep : s.shade) + line(inner, 5);
   }
   function drawHead(ctx) {
-    var s = ctx.skin, h = ctx.head, d = headPath(h);
+    var s = ctx.skin, h = ctx.head, d = headPath(h), G = geom(ctx);
     var c = clip(ctx, 'head', d);
-    var ears = drawEar(h.ear - 6, 1, s) + drawEar(1024 - h.ear + 6, -1, s);
+    var ears = drawEar(ctx, h.ear - 6, 1) + drawEar(ctx, 1024 - h.ear + 6, -1);
+    // Light from upper left: a terminator that steps in at the eye socket, out over the cheekbone,
+    // in at the cheek hollow and back to the chin.
+    var K = [[h.top - 20, .26], [300, .34], [372, .46], [412, .36], [470, .56], [540, .4 - h.hollow * .06], [610, .3], [h.chin + 30, .08]];
+    var term = K.map(function (k) { return [512 + k[1] * (edgeAt(h, k[0]) - 512), k[0]]; });
+    var plane = jag(term, 6, 'term' + h.top).concat([[760, h.chin + 40], [760, h.top - 30]]);
+    var pc = clip(ctx, 'plane', poly(plane));
+    var eL = function (y, k) { return 512 - (edgeAt(h, y) - 512) * k; };
+    var hollowL = poly([[eL(486, .92), 484], [eL(500, .5), 502], [eL(566, .86), 572]]);
     var shade = g(
-      fill(poly([[586, 180], [720, 300], [720, 720], [540, 720], [552, 652], [598, 586], [622, 500], [610, 452], [626, 404], [606, 330]]), s.shade) +
-      fill(poly([[400, 380], [500, 372], [470, 398], [410, 404]]), s.shade) +
-      fill(poly([[530, 376], [628, 384], [612, 404], [548, 398]]), s.shade) +
-      fill(poly([[404, 250], [470, 222], [500, 236], [448, 300], [396, 330]]), s.light) +
-      fill(poly([[396, 470], [430, 462], [418, 520], [392, 512]]), s.light) +
-      fill(poly([[478, 600], [546, 600], [534, 622], [490, 622]]), s.shade) +
-      fill(poly([[492, 640], [532, 640], [526, 652], [498, 652]]), s.shade),
-      'clip-path="' + c.url + '"');
-    var nose = fill(poly([[520, 438], [534, 496], [548, 526], [526, 540], [512, 520]]), s.shade) +
-      line('M532,470L548,522', 5) +
-      line('M482,524C486,542 502,546 512,538C522,546 538,542 542,524', 6) +
-      fill(poly([[486, 548], [538, 548], [528, 562], [496, 562]]), s.shade);
-    // variable contour: heavier ink on the shadow side
-    var heavy = line(smooth(h.pts.slice(2), false), 18);
-    return '<defs>' + c.def + '</defs>' + ears + fill(d, s.base) + shade + nose + line(d, 11) + heavy;
+      fill(poly(plane), s.shade) +
+      '<defs>' + pc.def + '</defs>' + g(
+        fill(poly([[edgeAt(h, 300) - 26, 280], [800, 280], [800, 700], [edgeAt(h, 620) - 30, 640], [edgeAt(h, 470) - 24, 470]]), s.deep, 'opacity=".8"'), 'clip-path="' + pc.url + '"') +
+      fill(poly(jag([[512 + (edgeAt(h, 600) - 512) * .5, 600], [512 + (edgeAt(h, 630) - 512) * .7, 630], [560, h.chin - 6], [512, h.chin + 4]], 3, 'jw').concat([[760, h.chin + 30], [760, 600]])), s.ink) +
+      fill(hollowL, s.shade, 'opacity="' + (.35 + h.hollow * .55) + '"') +
+      fill(poly([[eL(300, .97), 296], [eL(340, .84), 340], [eL(404, .95), 404]]), s.shade, 'opacity=".55"') +
+      // planes catching the light
+      fill(poly([[430, h.top + 46], [490, h.top + 26], [470, h.top + 70], [414, h.top + 112]]), s.light) +
+      fill(poly([[eL(470, .9), 464], [eL(470, .5), 470], [eL(470, .78), 486]]), s.light) +
+      fill(poly([[492, h.chin - 34], [520, h.chin - 38], [510, h.chin - 18], [488, h.chin - 16]]), s.light, 'opacity=".8"') +
+      // brow ridge shadow over both sockets, deeper on the shadow side
+      fill(poly([[410, 396], [496, 388], [502, 412], [470, 404], [416, 414]]), s.shade) +
+      fill(poly([[528, 388], [616, 394], [622, 418], [578, 406], [526, 414]]), s.deep, 'opacity=".8"') +
+      '', 'clip-path="' + c.url + '"') + rim(ctx, d, 'hrim', 40, 17, 560, .9);
+    // variable contour: heavier ink on the shadow side and under the jaw
+    var heavy = line(smooth(h.pts.slice(3), false), 20) + line(smooth(mx(h.pts.slice(h.pts.length - 4)), false), 14);
+    return '<defs>' + c.def + '</defs>' + ears + fill(d, s.base) + shade + line(d, 11) + heavy;
   }
   var HEAD_TRAITS = Object.keys(HEADS).map(function (id) {
-    return { id: id, label: { square: 'Square jaw', oval: 'Oval', round: 'Round', long: 'Long' }[id], tier: id === 'long' ? 'uncommon' : 'common', shape: HEADS[id],
-      parts: { neck: drawNeck, head: drawHead } };
+    return { id: id, label: HEADS[id].label, tier: HEADS[id].tier, shape: HEADS[id], parts: { neck: drawNeck, head: drawHead } };
   });
+
+  function drawEye(ctx, cx, side, E, X) {
+    var cy = EYE_Y, s = ctx.skin;
+    var close = Math.min(.85, X.lid + (E.hood ? .12 : 0)), up = E.h * (1 - close), lo = E.hl * (1 - X.squint * .7);
+    var w = E.w, I = [cx - side * w * .92, cy + 3], O = [cx + side * w, cy + E.tilt];
+    var upper = 'M' + n(I[0]) + ',' + n(I[1]) + 'C' + n(I[0] + side * w * .4) + ',' + n(cy - up * 1.35) + ' ' + n(cx + side * w * .55) + ',' + n(cy - up * 1.3 + E.tilt * .5) + ' ' + n(O[0]) + ',' + n(O[1]);
+    var lower = 'C' + n(cx + side * w * .5) + ',' + n(cy + lo + E.tilt * .4) + ' ' + n(cx - side * w * .45) + ',' + n(cy + lo) + ' ' + n(I[0]) + ',' + n(I[1]) + 'Z';
+    var white = upper + lower;
+    var c = clip(ctx, 'eye' + side, white);
+    var ix = cx - side * 3, iy = cy + 1 - close * 3;
+    var dark = side > 0 ? s.deep : s.shade;
+    // socket: from the brow down to the lid, darker for deep-set eyes and on the shadow side
+    var sock = poly([[cx - side * (w + 6), cy - 2], [cx - side * w * .6, cy - 26 - E.socket * 8], [cx + side * w * .5, cy - 30 - E.socket * 8], [cx + side * (w + 12), cy - 6 + E.tilt], [O[0], O[1]], [cx + side * w * .2, cy - up - 4], [I[0], I[1]]]);
+    var out = fill(sock, dark, 'opacity="' + (.35 + E.socket * .5) + '"') +
+      '<defs>' + c.def + '</defs>' + fill(white, '#e6d8bf') +
+      g('<circle cx="' + ix + '" cy="' + iy + '" r="' + E.iris + '" fill="#3a2a1c"/><circle cx="' + ix + '" cy="' + iy + '" r="' + (E.iris * .45) + '" fill="' + INK + '"/>' +
+        '<circle cx="' + (ix - 4) + '" cy="' + (iy - 4) + '" r="2.6" fill="#fff"/>' +
+        fill('M' + (cx - 44) + ',' + (cy - 30) + 'H' + (cx + 44) + 'V' + (cy - up * .2) + 'H' + (cx - 44) + 'Z', s.shade, 'opacity=".65"'), 'clip-path="' + c.url + '"');
+    // upper lid: heavy ink with a flick at the outer corner
+    out += line(upper, 8) + line('M' + n(O[0] - side * 4) + ',' + n(O[1] - 1) + 'l' + (side * 8) + ',' + (-3 + E.tilt * .3), 6);
+    out += line('M' + n(O[0] - side * 2) + ',' + n(O[1] + 2) + lower.replace(/Z$/, '').replace(/^C/, 'C'), 3, INK, 'opacity=".75"');
+    if (E.crease && close < .4) out += line('M' + n(I[0] + side * 6) + ',' + n(cy - up - 6) + 'Q' + n(cx + side * w * .2) + ',' + n(cy - up * 1.3 - E.crease) + ' ' + n(O[0] - side * 2) + ',' + n(O[1] - E.crease * .6), 3.5, INK, 'opacity=".7"');
+    if (E.hood || close >= .4) {
+      var fold = 'M' + n(I[0]) + ',' + n(cy - up - 8) + 'Q' + n(cx + side * w * .3) + ',' + n(cy - up - 14) + ' ' + n(O[0] + side * 4) + ',' + n(O[1] - 2) + 'L' + n(O[0]) + ',' + n(O[1]) + 'Q' + n(cx + side * w * .2) + ',' + n(cy - up * 1.1) + ' ' + n(I[0]) + ',' + n(I[1] - 4) + 'Z';
+      out += fill(fold, s.base) + line('M' + n(I[0]) + ',' + n(cy - up - 8) + 'Q' + n(cx + side * w * .3) + ',' + n(cy - up - 14) + ' ' + n(O[0] + side * 4) + ',' + n(O[1] - 2), 4, INK, 'opacity=".75"');
+    }
+    if (X.squint > .3) out += line('M' + n(cx - side * w * .6) + ',' + n(cy + lo + 10) + 'Q' + cx + ',' + n(cy + lo + 16) + ' ' + n(cx + side * w * .9) + ',' + n(cy + lo + 6), 3.5, dark);
+    if (X.bags) out += line('M' + n(cx - side * w * .7) + ',' + n(cy + lo + 14) + 'Q' + cx + ',' + n(cy + lo + 24) + ' ' + n(cx + side * (w + 4)) + ',' + n(cy + lo + 10), 4, s.deep, 'opacity=".8"');
+    return out;
+  }
+  function drawBrow(ctx, cx, side, B, X, raise) {
+    var hc = ctx.hair || HAIR.black, light = hc === HAIR.white || hc === HAIR.gray || hc === HAIR.blond;
+    var ix = cx - side * 36, ox = cx + side * B.len, y = 392 + B.y;
+    var iy = y + X.bi, oy = y + X.bo + (raise || 0) + (B.sharp ? 4 : 0);
+    var arch = B.arch + (X.arch || 0) + (raise ? -raise * .3 : 0);
+    var top = [], bot = [];
+    for (var k = 0; k <= 8; k++) {
+      var t = k / 8, x = ix + (ox - ix) * t;
+      var bump = B.sharp ? (t < B.peak ? t / B.peak : (1 - t) / (1 - B.peak)) : Math.sin(Math.PI * Math.min(1, t / (B.peak * 2)));
+      var cyv = iy + (oy - iy) * t - arch * bump;
+      var th = B.ti + (B.to - B.ti) * t;
+      top.push([x, cyv - th * .55]); bot.push([x, cyv + th * .45]);
+    }
+    var pts = jag(top, B.bushy ? 3 : 1.5, 'bt' + side + B.len).concat(bot.reverse());
+    var col = light ? hc.shade : hc.base;
+    var strokes = '';
+    for (var j = 0; j < 7; j++) { var p = top[j]; strokes += 'M' + n(p[0]) + ',' + n(p[1] + B.ti * .4) + 'l' + (side * 9) + ',-' + n(6 + B.ti * .2); }
+    return fill(poly(pts), col) + line(poly(pts), 3) + line(strokes, 2.5, light ? hc.base : INK, 'opacity=".6"');
+  }
+  function drawNose(ctx, N) {
+    var s = ctx.skin, G = geom(ctx), t = G.tip, w = N.w, hk = N.hook;
+    var midY = (410 + t) / 2;
+    var plane = poly([[518, 410], [518 + N.bridge * .5 + hk * .6, midY - 10], [512 + w * .55 + hk, t - 12], [512 + w * .9, t + 2], [512 + w * .3, t + 10], [512 + 4, t - 8]]);
+    var cast = poly([[512 + w * .2, t + 16], [512 + w * 1.15, t + 6], [512 + w * 1.3, t + 26], [512 + w * .2, t + 30]]);
+    var ridge = 'M524,414Q' + n(530 + hk * 1.3) + ',' + n(midY) + ' ' + n(512 + w * .55 + hk * .6) + ',' + n(t - 10);
+    var tipD = 'M' + n(512 + w * .55 + hk * .6) + ',' + n(t - 10) + 'C' + n(512 + w * .95) + ',' + n(t - 6) + ' ' + n(512 + w * .9) + ',' + n(t + 14) + ' ' + n(512 + w * .45) + ',' + n(t + 14);
+    var alaR = 'M' + n(512 + w * .95) + ',' + n(t - 14) + 'C' + n(512 + w * 1.15) + ',' + n(t - 4) + ' ' + n(512 + w * 1.05) + ',' + n(t + 14) + ' ' + n(512 + w * .62) + ',' + n(t + 12);
+    var alaL = 'M' + n(512 - w * .95) + ',' + n(t - 12) + 'C' + n(512 - w * 1.12) + ',' + n(t - 2) + ' ' + n(512 - w * 1.02) + ',' + n(t + 14) + ' ' + n(512 - w * .6) + ',' + n(t + 12);
+    var under = 'M' + n(512 - w * .55) + ',' + n(t + 12) + 'Q512,' + n(t + 22 + (N.round ? 4 : 0)) + ' ' + n(512 + w * .5) + ',' + n(t + 13);
+    var nost = '<ellipse cx="' + n(512 - w * .42) + '" cy="' + n(t + 9) + '" rx="' + n(4 + w * .12) + '" ry="5" fill="' + INK + '" transform="rotate(-14 ' + n(512 - w * .42) + ' ' + n(t + 9) + ')"/>' +
+      '<ellipse cx="' + n(512 + w * .42) + '" cy="' + n(t + 9) + '" rx="' + n(4 + w * .12) + '" ry="5.5" fill="' + INK + '" transform="rotate(14 ' + n(512 + w * .42) + ' ' + n(t + 9) + ')"/>';
+    return fill(plane, s.shade) + fill(cast, s.deep, 'opacity=".85"') +
+      fill(poly([[503, 424], [510, 424], [506, t - 22], [498, t - 26]]), s.light) +
+      fill(smooth([[506, t - 10], [516, t - 12], [516, t - 2], [506, t]]), s.light, 'opacity=".8"') +
+      line(ridge, 5, INK, 'opacity=".8"') + line(tipD, 7) + line(alaR, 7) + line(alaL, 5) + line(under, 4, INK, 'opacity=".7"') + nost +
+      line('M504,' + n(t + 26) + 'L500,' + n(G.my - 14) + 'M520,' + n(t + 26) + 'L524,' + n(G.my - 14), 3, s.shade);
+  }
+  function drawMouth(ctx, M, X) {
+    var s = ctx.skin, G = geom(ctx), my = G.my, w = M.w + (X.widen || 0);
+    var press = X.press || 1, ut = M.ut * press, lt = M.lt * (X.press ? .75 : 1);
+    var L = [512 - w, my + M.cd + X.cl], R = [512 + w, my + M.cd + X.cr];
+    var cmid = my + X.curve;
+    var mid = 'M' + n(L[0]) + ',' + n(L[1]) + 'C' + n(512 - w * .5) + ',' + n(cmid) + ' ' + n(512 + w * .5) + ',' + n(cmid) + ' ' + n(R[0]) + ',' + n(R[1]);
+    var midBack = 'C' + n(512 + w * .5) + ',' + n(cmid) + ' ' + n(512 - w * .5) + ',' + n(cmid) + ' ' + n(L[0]) + ',' + n(L[1]);
+    var upperLip = mid + 'C' + n(512 + w * .6) + ',' + n(cmid - ut) + ' ' + n(530) + ',' + n(my - ut - 4) + ' 512,' + n(my - ut + 2) + 'C' + n(494) + ',' + n(my - ut - 4) + ' ' + n(512 - w * .6) + ',' + n(cmid - ut) + ' ' + n(L[0]) + ',' + n(L[1]) + 'Z';
+    var drop = X.open ? 22 : 0;
+    var lowerLip = 'M' + n(R[0]) + ',' + n(R[1]) + midBack.replace(/^C/, 'C') + 'C' + n(512 - w * .55) + ',' + n(cmid + lt * 1.6 + drop) + ' ' + n(512 + w * .55) + ',' + n(cmid + lt * 1.6 + drop) + ' ' + n(R[0]) + ',' + n(R[1]) + 'Z';
+    var out = '';
+    out += fill(poly([[512 - w * .6, cmid + lt + 6 + drop], [512 + w * .7, cmid + lt + 4 + drop], [512 + w * .3, cmid + lt + 26 + drop], [512 - w * .3, cmid + lt + 24 + drop]]), s.deep, 'opacity=".8"');
+    if (X.open) {
+      var open = mid + 'C' + n(512 + w * .55) + ',' + n(cmid + drop + 10) + ' ' + n(512 - w * .55) + ',' + n(cmid + drop + 10) + ' ' + n(L[0]) + ',' + n(L[1]) + 'Z';
+      out += fill(lowerLip, s.lip) + shape(open, '#2a0f0b', 6) +
+        fill('M' + n(L[0] + 8) + ',' + n(L[1] + 1) + 'C' + n(512 - w * .5) + ',' + n(cmid + 2) + ' ' + n(512 + w * .5) + ',' + n(cmid + 2) + ' ' + n(R[0] - 8) + ',' + n(R[1] + 1) + 'L' + n(R[0] - 14) + ',' + n(R[1] + 10) + 'C' + n(512 + w * .5) + ',' + n(cmid + 13) + ' ' + n(512 - w * .5) + ',' + n(cmid + 13) + ' ' + n(L[0] + 14) + ',' + n(L[1] + 10) + 'Z', '#e8dcc6') +
+        line('M' + n(512 + w * .35) + ',' + n(cmid + 3) + 'v9', 2, '#9c8f7a');
+    } else {
+      out += fill(lowerLip, s.lip) + fill(poly([[512 - w * .45, cmid + lt * .5], [512 - w * .05, cmid + lt * .6], [512 - w * .25, cmid + lt * .95]]), s.light, 'opacity=".55"');
+    }
+    out += fill(upperLip, s.deep, 'opacity=".55"') + fill(upperLip, s.lip, 'opacity=".55"');
+    out += line(mid, X.open ? 5 : 7) + line('M' + n(L[0] - 3) + ',' + n(L[1] - 5) + 'l5,8M' + n(R[0] + 3) + ',' + n(R[1] - 5) + 'l-5,8', 4);
+    if (X.open) out += line('M' + n(L[0] - 22) + ',' + n(L[1] - 40) + 'Q' + n(L[0] - 18) + ',' + n(L[1] - 6) + ' ' + n(L[0] - 4) + ',' + n(L[1] + 4) + 'M' + n(R[0] + 22) + ',' + n(R[1] - 40) + 'Q' + n(R[0] + 18) + ',' + n(R[1] - 6) + ' ' + n(R[0] + 4) + ',' + n(R[1] + 4), 5);
+    return out;
+  }
+  function featureTraits(table, part) {
+    return Object.keys(table).map(function (id) { return { id: id, label: table[id].label, tier: table[id].tier, parts: {} }; });
+  }
+  var EYES = featureTraits(EYE_TYPES), BROWS = featureTraits(BROW_TYPES), NOSES = featureTraits(NOSE_TYPES), MOUTHS = featureTraits(MOUTH_TYPES);
+  // The expression draws the whole face so every feature trait agrees with it.
+  function drawFace(X) {
+    return function (ctx) {
+      var t = ctx.traits;
+      var E = EYE_TYPES[t.eyes] || EYE_TYPES.almond, B = BROW_TYPES[t.brows] || BROW_TYPES.straight;
+      var N = NOSE_TYPES[t.nose] || NOSE_TYPES.straight, M = MOUTH_TYPES[t.mouth] || MOUTH_TYPES.even;
+      var out = drawNose(ctx, N) + drawEye(ctx, 452, -1, E, X) + drawEye(ctx, 572, 1, E, X) +
+        drawBrow(ctx, 452, -1, B, X, X.raiseL) + drawBrow(ctx, 572, 1, B, X, X.raiseR) + drawMouth(ctx, M, X);
+      if (X.furrow) out += line('M500,' + (380 + B.y) + 'l-4,22M524,' + (380 + B.y) + 'l4,22', 3.5, ctx.skin.deep);
+      return out;
+    };
+  }
+  var EXPRESSIONS = Object.keys(EXPR).map(function (id) { return { id: id, label: EXPR[id].label, tier: EXPR[id].tier, parts: { face: drawFace(EXPR[id]) } }; });
 
   // ---------- age lines ----------
   var AGES = [
     { id: 'young', label: 'Young', tier: 'common', parts: {} },
     { id: 'seasoned', label: 'Seasoned', tier: 'common', parts: { face: function (ctx) {
-      return line('M486,548Q458,566 462,602M538,548Q566,566 562,602', 5, ctx.skin.shade) + line('M492,552Q470,568 472,594', 3.5, INK, 'opacity=".7"');
+      var s = ctx.skin, G = geom(ctx), t = G.tip, my = G.my, w = G.mw;
+      return line('M' + n(512 - G.nw - 6) + ',' + n(t - 4) + 'Q' + n(512 - w - 26) + ',' + n(my - 20) + ' ' + n(512 - w - 14) + ',' + n(my + 16), 5, s.shade) +
+        line('M' + n(512 + G.nw + 6) + ',' + n(t - 4) + 'Q' + n(512 + w + 26) + ',' + n(my - 20) + ' ' + n(512 + w + 14) + ',' + n(my + 16), 6, s.deep) +
+        line('M' + n(512 - G.nw - 4) + ',' + n(t) + 'Q' + n(512 - w - 20) + ',' + n(my - 16) + ' ' + n(512 - w - 12) + ',' + n(my + 8), 3, INK, 'opacity=".6"') +
+        line('M450,330Q512,318 574,330', 3.5, s.shade, 'opacity=".9"');
     } } },
     { id: 'weathered', label: 'Weathered', tier: 'uncommon', parts: { face: function (ctx) {
-      var sh = ctx.skin.shade;
-      return line('M432,318Q512,300 592,318M446,342Q512,328 578,342', 5, sh) +
-        line('M444,320Q512,304 580,320', 3.5, INK, 'opacity=".75"') +
-        line('M394,422L376,412M396,438L374,436M630,422L648,412M628,438L650,436', 4, INK, 'opacity=".8"') +
-        line('M422,462Q452,478 484,462M540,462Q572,478 602,462', 4, sh) +
-        line('M484,546Q450,568 456,612M540,546Q574,568 568,612', 6, sh) +
-        line('M488,550Q462,570 466,604M536,550Q562,570 558,604', 4, INK, 'opacity=".75"');
+      var s = ctx.skin, G = geom(ctx), t = G.tip, my = G.my, w = G.mw, h = ctx.head;
+      var fold = function (side, wt) {
+        var x0 = 512 + side * (G.nw + 6), x1 = 512 + side * (w + 30), x2 = 512 + side * (w + 18);
+        return fill(poly([[x0, t - 8], [x1, my - 10], [x2, my + 30], [x2 - side * 8, my + 28], [x1 - side * 10, my - 8], [x0 - side * 4, t]]), side > 0 ? s.deep : s.shade, 'opacity=".85"') +
+          line('M' + n(x0 - side * 3) + ',' + n(t - 2) + 'Q' + n(x1 - side * 6) + ',' + n(my - 10) + ' ' + n(x2 - side * 6) + ',' + n(my + 26), wt, INK, 'opacity=".7"');
+      };
+      var jowl = 'M' + n(512 - w - 20) + ',' + n(my + 44) + 'q8,26 26,40M' + n(512 + w + 20) + ',' + n(my + 44) + 'q-8,26 -26,40';
+      return fold(-1, 3.5) + fold(1, 4.5) +
+        line('M436,322Q512,302 588,322M448,346Q512,330 576,346M462,298Q512,286 562,298', 4, s.shade) +
+        line('M444,324Q512,306 580,324', 3, INK, 'opacity=".6"') +
+        line('M' + (edgeAt(h, 420) - 46) + ',418l20,-10M' + (edgeAt(h, 430) - 44) + ',434l22,0M' + (edgeAt(h, 440) - 46) + ',450l20,10', 3.5, INK, 'opacity=".75"') +
+        line('M' + (1024 - edgeAt(h, 420) + 46) + ',418l-20,-10M' + (1024 - edgeAt(h, 430) + 44) + ',434l-22,0', 3.5, INK, 'opacity=".75"') +
+        line('M420,466Q452,482 486,466M538,466Q572,482 604,466', 4, s.deep, 'opacity=".8"') +
+        line(jowl, 4, s.deep) + line('M500,' + n(h.chin + 60) + 'l-6,40M532,' + n(h.chin + 60) + 'l6,40', 4, ctx.skin.deep);
     } } }
   ];
 
-  // ---------- expressions ----------
-  function eye(ctx, cx, side, lid, low) {
-    var cy = EYE_Y, s = ctx.skin;
-    var white = 'M' + (cx - 34) + ',' + cy + 'C' + (cx - 18) + ',' + (cy - 17) + ' ' + (cx + 18) + ',' + (cy - 17) + ' ' + (cx + 34) + ',' + (cy - 1) + 'C' + (cx + 16) + ',' + (cy + 12) + ' ' + (cx - 16) + ',' + (cy + 12) + ' ' + (cx - 34) + ',' + cy + 'Z';
-    var c = clip(ctx, 'eye' + side, white);
-    var ly = cy - 15 + lid * 22, ctl = 2 * ly - cy;
-    var lowY = cy + 12 - (low || 0) * 10;
-    var ix = cx - side * 3;
-    return '<defs>' + c.def + '</defs>' + fill(white, PAPER) +
-      g('<circle cx="' + ix + '" cy="' + (cy + 1) + '" r="12" fill="#3b2a1d"/><circle cx="' + ix + '" cy="' + (cy + 1) + '" r="5.5" fill="' + INK + '"/>' +
-        '<circle cx="' + (ix + 4) + '" cy="' + (cy - 4) + '" r="2.6" fill="#fff"/>' +
-        fill('M' + (cx - 40) + ',' + (cy - 26) + 'H' + (cx + 40) + 'V' + (cy - 1) + 'H' + (cx + 35) + 'Q' + cx + ',' + ctl + ' ' + (cx - 35) + ',' + (cy + 1) + 'H' + (cx - 40) + 'Z', s.shade) +
-        (low ? fill('M' + (cx - 40) + ',' + (cy + 20) + 'V' + (cy + 4) + 'Q' + cx + ',' + (2 * lowY - cy - 4) + ' ' + (cx + 40) + ',' + (cy + 2) + 'V' + (cy + 20) + 'Z', s.base) : ''),
-        'clip-path="' + c.url + '"') +
-      line('M' + (cx - 35) + ',' + (cy + 1) + 'Q' + cx + ',' + ctl + ' ' + (cx + 35) + ',' + (cy - 1), 7) +
-      line('M' + (cx - 28) + ',' + (cy + 7) + 'Q' + cx + ',' + (lowY + 4) + ' ' + (cx + 28) + ',' + (cy + 5), 3, INK, 'opacity=".8"') +
-      line('M' + (cx - 30) + ',' + (cy - 22) + 'Q' + cx + ',' + (cy - 34) + ' ' + (cx + 32) + ',' + (cy - 20), 3.5, INK, 'opacity=".7"');
-  }
-  function brow(ctx, cx, side, inner, outer) {
-    // side -1 = viewer-left eye (inner end at larger x)
-    var ix = cx - side * 34, ox = cx + side * 44, y = 392;
-    var iy = y + inner, oy = y + outer;
-    var mxp = (ix + ox) / 2, my = (iy + oy) / 2 - 7;
-    var d = poly([[ix, iy - 9], [mxp, my - 8], [ox, oy - 4], [ox + side * 2, oy + 4], [mxp, my + 7], [ix, iy + 10]]);
-    return shape(d, ctx.hair ? ctx.hair.shade : INK, 3);
-  }
-  var MOUTHS = {
-    flat: function (s) { return line('M466,590C490,584 534,584 558,590', 6) + line('M484,604Q512,614 540,604', 5, s.shade); },
-    smirk: function (s) { return line('M466,594C492,590 532,586 560,572', 6) + line('M562,566L570,584', 4) + line('M486,606Q514,614 540,604', 5, s.shade); },
-    frown: function (s) { return line('M466,600C490,586 534,586 558,600', 6) + line('M486,610Q512,616 538,610', 5, s.shade); },
-    tight: function (s) { return line('M472,592L552,592', 7) + line('M466,584L470,600M554,584L558,600', 4) + line('M488,606L536,606', 5, s.shade); },
-    grin: function () {
-      return shape('M456,578C490,592 534,592 568,578C556,622 468,622 456,578Z', '#3a1410', 6) +
-        fill('M464,584C494,594 530,594 560,584L556,596C528,604 496,604 468,596Z', PAPER) +
-        line('M444,566Q452,580 458,578M580,566Q572,580 566,578', 5);
-    }
-  };
-  function expression(cfg) {
-    return function (ctx) {
-      var s = ctx.skin;
-      return eye(ctx, 452, -1, cfg.lid, cfg.low) + eye(ctx, 572, 1, cfg.lid, cfg.low) +
-        brow(ctx, 452, -1, cfg.bi, cfg.bo + (cfg.raiseL || 0)) + brow(ctx, 572, 1, cfg.bi, cfg.bo + (cfg.raiseR || 0)) +
-        (cfg.bags ? line('M424,458Q452,472 482,458M542,458Q572,472 600,458', 4, s.shade) : '') +
-        MOUTHS[cfg.mouth](s);
-    };
-  }
-  var EXPRESSIONS = [
-    { id: 'steady', label: 'Steady', tier: 'common', cfg: { lid: .35, bi: 2, bo: 0, mouth: 'flat' } },
-    { id: 'stern', label: 'Stern', tier: 'common', cfg: { lid: .42, bi: 10, bo: -4, mouth: 'tight' } },
-    { id: 'smug', label: 'Smug', tier: 'uncommon', cfg: { lid: .5, bi: 2, bo: 0, raiseL: -14, mouth: 'smirk' } },
-    { id: 'tired', label: 'Tired', tier: 'uncommon', cfg: { lid: .58, bi: -6, bo: 6, mouth: 'frown', bags: true } },
-    { id: 'intense', label: 'Intense', tier: 'rare', cfg: { lid: .22, low: .5, bi: 16, bo: -8, mouth: 'tight' } },
-    { id: 'grin', label: 'Grin', tier: 'rare', cfg: { lid: .25, low: .4, bi: -6, bo: -8, mouth: 'grin' } }
-  ].map(function (e) { return { id: e.id, label: e.label, tier: e.tier, parts: { face: expression(e.cfg) } }; });
-
   // ---------- facial hair ----------
+  // Placed from the nose and mouth traits and the jaw, so it fits every face.
   function beardPath(ctx) {
-    // Follows the chosen jaw so the beard fits every head.
-    var h = ctx.head.pts;
-    var right = h.filter(function (p) { return p[1] >= 470; }).map(function (p) {
-      var k = (p[1] - 470) / 250;
-      return [512 + (p[0] - 512) * 1.04, p[1] + 10 + k * 24];
+    var h = ctx.head, G = geom(ctx), t = G.tip;
+    var right = h.pts.filter(function (p) { return p[1] > t; }).map(function (p) {
+      var k = (p[1] - t) / 250;
+      return [512 + (p[0] - 512) * 1.05, p[1] + 8 + k * 30];
     });
-    var hx = 512 + (h[4][0] - 512) * 1.04;
-    return mirror([[512, 560], [560, 556], [604, 526], [hx, 468]].concat(right));
+    return mirror([[512, t + 16], [512 + G.nw + 10, t + 4], [edgeAt(h, t - 30) * 1.0 - 4, t - 40]].concat(right));
   }
-  function stache(ctx, w) {
-    var c = ctx.hair;
-    var d = poly([[512, 552], [544, 548], [566, 562], [570 + w, 600 + w], [556, 604], [546, 584], [512, 576], [478, 584], [468, 604], [454 - w, 600 + w], [458, 562], [480, 548]]);
-    return shape(d, c.base, 6) + line('M490,560L484,578M512,558V574M534,560L540,578', 3.5, c.shade);
+  function stache(ctx, droop) {
+    var c = ctx.hair, G = geom(ctx), t = G.tip, my = G.my, w = G.mw;
+    var right = [[512, t + 20], [530, t + 15], [512 + w * .78, t + 24], [512 + w + 8 + droop * .5, my + droop], [512 + w - 4, my + droop + 6], [512 + w * .62, my - 2], [512, my - 8]];
+    var d = poly(jag(mirror(right), 2, 'st' + w));
+    var cl = clip(ctx, 'stache', d);
+    return '<defs>' + cl.def + '</defs>' + fill(d, c.base) +
+      g(fill(poly([[516, t], [700, t], [700, my + 60], [520, my + 60]]), c.shade) + line(hatch(440, t + 18, 590, my + 10, 10, -2.4, 14, 'stc'), 2.5, c.light, 'opacity=".5"'), 'clip-path="' + cl.url + '"') +
+      line(d, 6);
+  }
+  function beardShade(ctx, d, name) {
+    var c = ctx.hair, cl = clip(ctx, name, d);
+    cl.def = cl.def.replace('<path ', '<path clip-rule="evenodd" ');
+    return '<defs>' + cl.def + '</defs>' + g(fill(poly([[548, 400], [760, 400], [760, 900], [520, 900], [560, 700]]), c.shade) +
+      line(hatch(380, 440, 660, 760, 14, -2.2, 18, name), 3, c.light, 'opacity=".4"'), 'clip-path="' + cl.url + '"');
   }
   var FACIAL_HAIR = [
     { id: 'none', label: 'Clean shaven', tier: 'common', parts: {} },
     { id: 'stubble', label: 'Stubble', tier: 'common', parts: { facialHair: function (ctx) {
-      var h = ctx.head, c = clip(ctx, 'stub', headPath(h)), dots = '';
-      var r = ctx.detailRng();
+      var h = ctx.head, G = geom(ctx), c = clip(ctx, 'stub', headPath(h)), dots = '';
+      var r = prng('stubble');
       for (var i = 0; i < 260; i++) {
-        var x = 380 + r() * 264, y = 500 + r() * 180;
-        if (y < 572 && Math.abs(x - 512) < 70) continue;
-        if (y > 572 && y < 616 && Math.abs(x - 512) < 52) continue;
-        dots += 'M' + n(x) + ',' + n(y) + 'l2,4';
+        var x = 360 + r() * 304, y = G.tip - 20 + r() * (h.chin - G.tip + 30);
+        if (y < G.tip + 18 && Math.abs(x - 512) < G.nw + 14) continue;
+        if (Math.abs(y - G.my) < 16 && Math.abs(x - 512) < G.mw + 4) continue;
+        if (y < G.tip + 30 && Math.abs(x - 512) > edgeAt(h, y) - 512 - 30) continue;
+        dots += 'M' + n(x) + ',' + n(y) + 'l1,2';
       }
-      return '<defs>' + c.def + '</defs>' + g(line(dots, 3, ctx.hair.shade, 'opacity=".8"'), 'clip-path="' + c.url + '"');
+      var mouth = 'M' + n(512 - G.mw - 10) + ',' + n(G.my) + 'Q512,' + n(G.my - 26) + ' ' + n(512 + G.mw + 10) + ',' + n(G.my) + 'Q512,' + n(G.my + G.lip + 20) + ' ' + n(512 - G.mw - 10) + ',' + n(G.my) + 'Z';
+      var wash = clip(ctx, 'stubw', smooth(beardPath(ctx)) + mouth);
+      wash.def = wash.def.replace('<path ', '<path clip-rule="evenodd" ');
+      return '<defs>' + c.def + wash.def + '</defs>' + g(g(fill('M300,300H760V800H300Z', '#3c4a63', 'opacity=".26"'), 'clip-path="' + wash.url + '"') +
+        line(dots, 3.2, ctx.hair.shade, 'stroke-linecap="round" stroke-dasharray="0.1 9" opacity=".7"'), 'clip-path="' + c.url + '"');
     } } },
-    { id: 'mustache', label: 'Mustache', tier: 'common', parts: { facialHair: function (ctx) { return stache(ctx, 14); } } },
+    { id: 'mustache', label: 'Mustache', tier: 'common', parts: { facialHair: function (ctx) { return stache(ctx, 16); } } },
     { id: 'goatee', label: 'Goatee', tier: 'uncommon', parts: { facialHair: function (ctx) {
-      var c = ctx.hair;
-      return stache(ctx, 0) + shape(smooth([[512, 612], [540, 616], [552, 640], [540, 676], [512, 690], [484, 676], [472, 640], [484, 616]]), c.base, 6) +
-        line('M500,632L496,664M524,632L528,664', 3.5, c.shade);
+      var c = ctx.hair, G = geom(ctx), my = G.my, ch = ctx.head.chin;
+      var top = my + G.lip + 8;
+      var d = smooth(jag([[512, top], [534, top + 2], [550, (top + ch) / 2 + 8], [538, ch + 2], [512, ch + 14], [486, ch + 2], [474, (top + ch) / 2 + 8], [490, top + 2]], 2, 'gt'));
+      return stache(ctx, 0) + fill(d, c.base) + beardShade(ctx, d, 'goat') + line(d, 6);
     } } },
     { id: 'full-beard', label: 'Full beard', tier: 'uncommon', parts: { facialHair: function (ctx) {
-      var c = ctx.hair, outline = smooth(beardPath(ctx));
-      var mouth = 'M466,592C490,580 534,580 558,592C548,614 476,614 466,592Z';
-      return shape(outline + mouth, c.base, 9, 'fill-rule="evenodd"') + stache(ctx, 4) +
-        line('M440,560L452,600M584,560L572,600M470,640L480,676M554,640L544,676M512,630V680', 4, c.shade) +
-        line('M466,592C490,584 534,584 558,592', 6);
+      var c = ctx.hair, G = geom(ctx), my = G.my, w = G.mw + 8;
+      var outline = smooth(jag(beardPath(ctx), 5, 'fb'));
+      var mouth = 'M' + (512 - w) + ',' + my + 'C' + (512 - w * .5) + ',' + (my - 14) + ' ' + (512 + w * .5) + ',' + (my - 14) + ' ' + (512 + w) + ',' + my + 'C' + (512 + w * .6) + ',' + (my + 30) + ' ' + (512 - w * .6) + ',' + (my + 30) + ' ' + (512 - w) + ',' + my + 'Z';
+      return fill(outline + mouth, c.base, 'fill-rule="evenodd"') + beardShade(ctx, outline + mouth, 'beard') + line(outline, 9) + line(mouth, 4) + stache(ctx, 6);
     } } }
   ];
 
@@ -357,17 +603,18 @@
   }
   var HAIR_STYLES = [
     { id: 'none', label: 'Bald', tier: 'common', parts: { hairFront: function (ctx) {
+      if (ctx.traits.mask === 'ski-mask' || ctx.traits.mask === 'balaclava') return '';
       return g(fill(poly([[440, 240], [500, 222], [470, 262]]), '#fff', 'opacity=".35"'), fit(ctx));
     } } },
     { id: 'buzz', label: 'Buzz cut', tier: 'common', parts: { hairFront: function (ctx) {
       var c = ctx.hair, ticks = '';
       for (var x = 400; x <= 624; x += 22) ticks += 'M' + x + ',' + (250 + Math.abs(x - 512) * 0.08) + 'l5,10';
-      return g(shape(smooth(mirror([[512, 192], [590, 200], [648, 248], [672, 318], [676, 386], [662, 394], [650, 330], [612, 298], [560, 288], [512, 294]])), c.base, 9) +
+      return g(hairMass(ctx, smooth(mirror([[512, 192], [590, 200], [648, 248], [672, 318], [676, 386], [662, 394], [650, 330], [612, 298], [560, 288], [512, 294]])), 9, 'buzz') +
         line(ticks, 4, c.light, 'opacity=".7"') + fill(poly([[560, 210], [650, 260], [660, 320], [610, 290]]), c.shade), fit(ctx));
     }, hat: sideburns } },
     { id: 'slick-back', label: 'Slick back', tier: 'common', parts: { hairFront: function (ctx) {
       var c = ctx.hair;
-      return g(shape(smooth(mirror([[512, 164], [602, 172], [664, 222], [686, 300], [682, 384], [664, 394], [652, 326], [626, 286], [580, 272], [540, 280], [512, 298]])), c.base, 10) +
+      return g(hairMass(ctx, smooth(mirror([[512, 164], [602, 172], [664, 222], [686, 300], [682, 384], [664, 394], [652, 326], [626, 286], [580, 272], [540, 280], [512, 298]])), 10, 'slick') +
         line('M472,280C456,236 470,196 512,176M500,292C494,240 510,200 560,180M540,280C548,230 580,204 630,210M600,276C620,250 640,240 668,262', 5, c.light) +
         fill(poly([[600, 190], [670, 240], [684, 330], [640, 290]]), c.shade), fit(ctx));
     }, hat: sideburns } },
@@ -384,12 +631,12 @@
           rows += line('M' + x0 + ',292Q' + (512 + dx * 1.1) + ',230 ' + x1 + ',196', 5, c.shade);
           for (var t = 0; t < 4; t++) { var y = 280 - t * 22, x = x0 + (x1 - x0) * (t / 4); rows += line('M' + (x - 7) + ',' + (y - 6) + 'L' + x + ',' + y + 'L' + (x + 7) + ',' + (y - 6), 3.5, c.light); }
         });
-        return g(shape(smooth(mirror([[512, 190], [592, 198], [650, 246], [672, 318], [676, 388], [662, 394], [650, 330], [612, 300], [560, 290], [512, 294]])), c.base, 9) + rows, fit(ctx));
+        return g(hairMass(ctx, smooth(mirror([[512, 190], [592, 198], [650, 246], [672, 318], [676, 388], [662, 394], [650, 330], [612, 300], [560, 290], [512, 294]])), 9, 'rows') + rows, fit(ctx));
       }, hat: function (ctx) { return sideburns(ctx); } } },
     { id: 'long', label: 'Long hair', tier: 'common', parts: {
       hairBack: function (ctx) {
         var c = ctx.hair;
-        return g(shape(smooth(mirror([[512, 172], [624, 188], [694, 262], [716, 380], [718, 520], [736, 690], [714, 790], [640, 784], [512, 760]])), c.base, 11) +
+        return g(hairMass(ctx, smooth(mirror([[512, 172], [624, 188], [694, 262], [716, 380], [718, 520], [736, 690], [714, 790], [640, 784], [512, 760]])), 11, 'longb') +
           fill(poly([[640, 470], [716, 470], [736, 690], [714, 790], [660, 780]]), c.shade) +
           line('M700,420Q716,600 704,770M340,420Q320,600 336,770M680,500Q690,640 670,780M362,500Q350,640 370,780', 4, c.shade), fit(ctx));
       },
@@ -397,7 +644,7 @@
         var c = ctx.hair;
         var right = smooth([[516, 204], [612, 214], [670, 282], [690, 400], [694, 560], [678, 610], [650, 560], [648, 420], [624, 320], [570, 270], [516, 250]]);
         var left = smooth(mx([[516, 204], [612, 214], [670, 282], [690, 400], [694, 560], [678, 610], [650, 560], [648, 420], [624, 320], [570, 270], [516, 250]]));
-        return g(shape(right, c.base, 9) + shape(left, c.base, 9) +
+        return g(hairMass(ctx, left, 9, 'longl') + hairMass(ctx, right, 9, 'longr') +
           fill(poly([[640, 300], [676, 330], [690, 520], [660, 540]]), c.shade) + line('M560,238Q620,262 650,340M470,238Q410,262 380,340', 4, c.light) +
           line('M600,250Q664,330 672,560M574,250Q640,310 660,440M424,250Q360,330 352,560M450,250Q384,310 364,440', 4, c.shade), fit(ctx));
       },
@@ -417,7 +664,7 @@
       },
       hairFront: function (ctx) {
         var c = ctx.hair, f = '';
-        var cap = shape(smooth(mirror([[512, 176], [600, 186], [660, 238], [684, 320], [684, 400], [662, 404], [646, 330], [600, 292], [512, 296]])), c.base, 9);
+        var cap = hairMass(ctx, smooth(mirror([[512, 176], [600, 186], [660, 238], [684, 320], [684, 400], [662, 404], [646, 330], [600, 292], [512, 296]])), 9, 'locs');
         [[420, 240, 380, 420], [452, 230, 432, 330], [572, 230, 592, 330], [604, 240, 650, 430], [640, 260, 676, 470], [384, 260, 352, 470]].forEach(function (l) {
           f += line('M' + l[0] + ',' + l[1] + 'Q' + ((l[0] + l[2]) / 2) + ',' + (l[1] + 40) + ' ' + l[2] + ',' + l[3], 30) + line('M' + l[0] + ',' + l[1] + 'Q' + ((l[0] + l[2]) / 2) + ',' + (l[1] + 40) + ' ' + l[2] + ',' + l[3], 20, c.base);
         });
@@ -438,7 +685,7 @@
       },
       hairFront: function (ctx) {
         var c = ctx.hair;
-        return g(shape(smooth(mirror([[512, 186], [596, 194], [654, 244], [676, 322], [678, 400], [662, 406], [648, 330], [606, 290], [540, 276], [512, 282]])), c.base, 9) +
+        return g(hairMass(ctx, smooth(mirror([[512, 186], [596, 194], [654, 244], [676, 322], [678, 400], [662, 406], [648, 330], [606, 290], [540, 276], [512, 282]])), 9, 'bun') +
           line('M512,282Q470,240 430,250M512,282Q560,236 610,252M512,190V280', 4, c.light) +
           fill(poly([[590, 200], [660, 250], [676, 330], [640, 300]]), c.shade), fit(ctx));
       }, hat: sideburns } },
@@ -451,7 +698,7 @@
       p = p.concat([[668, 392], [650, 330], [600, 300], [540, 292], [512, 300], [484, 292], [424, 300], [374, 330], [356, 392]]);
       var curls = '';
       [[440, 220], [500, 196], [566, 204], [620, 240], [400, 270], [640, 300], [470, 260], [550, 250]].forEach(function (q) { curls += line('M' + (q[0] - 12) + ',' + q[1] + 'a12,12 0 1 1 12,12', 4, c.light); });
-      return g(shape(smooth(p), c.base, 10) + curls, fit(ctx));
+      return g(hairMass(ctx, smooth(p), 10, 'curly') + curls, fit(ctx));
     }, hat: function (ctx) { return sideburns(ctx, 14); } } },
     { id: 'afro', label: 'Afro', tier: 'rare', parts: {
       hairBack: function (ctx) {
@@ -460,7 +707,7 @@
           var a = (k / 28) * Math.PI * 2, r = (k % 2 ? 246 : 262);
           p.push([512 + Math.cos(a) * r * 1.02, 330 + Math.sin(a) * r * 0.84]);
         }
-        return g(shape(smooth(p), c.base, 12) + fill(poly([[650, 160], [760, 300], [770, 420], [690, 500], [690, 300]]), c.shade), fit(ctx));
+        return g(hairMass(ctx, smooth(p), 12, 'afro'), fit(ctx));
       },
       hairFront: function (ctx) {
         var c = ctx.hair;
@@ -483,11 +730,22 @@
   // ---------- clothing ----------
   // Shared torso silhouette.
   var TORSO = 'M-20,1034L-20,930C0,880 60,846 140,826L300,788C360,772 410,760 440,744L584,744C614,760 664,772 724,788L884,826C964,846 1024,880 1044,930L1044,1034Z';
+  // Every garment gets the same light: angular folds, a hatched shadow side, a cool rim on the right shoulder.
+  var FOLDS = fill(poly([[700, 776], [1044, 900], [1044, 1040], [770, 1040], [742, 940], [716, 860]]), '#0b0806', 'opacity=".42"') +
+    fill(poly([[790, 820], [860, 838], [826, 1040], [772, 1040]]), '#0b0806', 'opacity=".35"') +
+    fill(poly([[236, 856], [300, 840], [250, 1040], [196, 1040]]), '#0b0806', 'opacity=".26"') +
+    fill(poly([[580, 812], [660, 800], [612, 884]]), '#0b0806', 'opacity=".22"') +
+    fill(poly([[380, 900], [440, 880], [420, 1040], [380, 1040]]), '#0b0806', 'opacity=".14"') +
+    fill(poly([[100, 864], [262, 814], [240, 834], [96, 890]]), '#fff', 'opacity=".16"') +
+    fill(poly([[300, 806], [410, 780], [392, 796], [292, 822]]), '#fff', 'opacity=".14"') +
+    fill(poly([[330, 900], [360, 890], [340, 980]]), '#fff', 'opacity=".1"');
   function torso(ctx, base, shade, extra, pattern) {
     var c = clip(ctx, 'torso', TORSO);
     return '<defs>' + c.def + '</defs>' + fill(TORSO, base) +
       g((pattern || '') + fill(poly([[700, 776], [1044, 900], [1044, 1040], [770, 1040], [742, 940], [716, 860]]), shade) +
-        line('M196,1040C214,950 244,900 290,872', 8, shade) + line('M828,1040C810,950 780,900 734,872', 6, INK, 'opacity=".5"') + (extra || ''), 'clip-path="' + c.url + '"') + line(TORSO, 12);
+        line('M196,1040C214,950 244,900 290,872', 8, shade) + line('M828,1040C810,950 780,900 734,872', 6, INK, 'opacity=".5"') + (extra || '') + FOLDS +
+        line(hatch(760, 850, 1020, 1030, 22, .6, 22, 'torso'), 3, '#0b0806', 'opacity=".35"') +
+        '', 'clip-path="' + c.url + '"') + rim(ctx, TORSO, 'trim', 40, 18, 'M600,600H1012V1000H600Z', .85) + line(TORSO, 13);
   }
   function vNeck(ctx, color, depth) {
     return fill(poly([[440, 744], [584, 744], [552, 820], [512, 744 + depth], [472, 820]]), color);
@@ -505,6 +763,22 @@
   function pattern(ctx, name, w, h, body) {
     var id = ctx.uid + '-' + name;
     return { def: '<pattern id="' + id + '" width="' + w + '" height="' + h + '" patternUnits="userSpaceOnUse">' + body + '</pattern>', url: 'url(#' + id + ')' };
+  }
+  function racingHood(ctx) {
+    if (ctx.traits.headwear === 'hood-up') return '';
+        // Hood bunched around the neck, flame lining showing on both sides, like the interview jacket.
+        var outer = 'M318,806C292,716 344,636 424,622C470,616 554,616 600,622C680,636 732,716 706,806C640,842 384,842 318,806Z';
+        var hole = 'M452,640C476,636 548,636 572,640L590,784C556,796 468,796 434,784Z';
+        var fl = function (side) {
+          var m = function (p) { return side > 0 ? p : [1024 - p[0], p[1]]; };
+          return fill(poly([[580, 636], [626, 630], [672, 660], [700, 720], [700, 800], [604, 792], [592, 700]].map(m)), '#e56b25') +
+            fill(poly([[588, 650], [630, 646], [612, 680], [662, 676], [636, 716], [690, 722], [640, 760], [692, 790], [604, 786], [596, 700]].map(m)), '#f3b632') +
+            fill(poly([[600, 700], [640, 690], [618, 730], [652, 740], [606, 770]].map(m)), '#c9302a');
+        };
+        return shape(outer + hole, '#232125', 10, 'fill-rule="evenodd"') + fl(1) + fl(-1) +
+          fill(poly([[640, 640], [700, 700], [706, 806], [650, 826], [660, 740]]), '#0f0e10', 'opacity=".8"') +
+          fill(poly([[360, 680], [420, 640], [400, 700], [352, 750]]), '#4a4652') +
+          line(hole, 6);
   }
   var CLOTHING = [
     { id: 'plain-tee', label: 'Plain tee', tier: 'common', neckline: 'crew', pin: [700, 900], parts: {
@@ -584,13 +858,10 @@
           fill(poly([[464, 790], [330, 800], [380, 846], [300, 850], [420, 900], [360, 906], [456, 960]]), '#e56b25') +
           fill(poly([[448, 830], [370, 830], [410, 864], [350, 870], [430, 900]]), '#f3b632') +
           shape(poly([[640, 950], [760, 944], [764, 1000], [644, 1006]]), '#e9e3d5', 6) + text(702, 992, 46, INK, '07')) +
-          line('M512,790V1040', 7) + line('M512,800V1040', 3, '#c9c3b5');
+          line('M512,790V1040', 7) + line('M512,800V1040', 3, '#c9c3b5') + racingHood(ctx);
       },
       collar: function (ctx) {
-        var hood = ctx.traits.headwear === 'hood-up' ? '' : shape('M356,780C340,690 430,668 512,682C594,668 684,690 668,780C640,818 384,818 356,780Z', '#232125', 10) +
-          fill('M404,764C420,716 470,708 512,716C554,708 604,716 620,764C584,784 440,784 404,764Z', '#e56b25') +
-          fill(poly([[420, 762], [450, 722], [470, 770], [500, 718], [524, 776], [560, 722], [576, 770], [604, 730], [606, 766]]), '#f3b632') + line('M404,764C420,716 470,708 512,716C554,708 604,716 620,764', 6);
-        return hood + shape('M430,740L594,740L606,804L512,814L418,804Z', '#232125', 8);
+        return shape('M430,740L594,740L606,804L512,814L418,804Z', '#232125', 8);
       } } },
     { id: 'western-jacket', label: 'Western jacket', tier: 'rare', neckline: 'collar', pin: [716, 900], parts: {
       clothing: function (ctx) {
@@ -605,7 +876,13 @@
   // ---------- masks ----------
   function maskShape(ctx) {
     var h = ctx.head;
-    var p = h.pts.map(function (q) { return [512 + (q[0] - 512) * 1.06, q[1] - (q[1] < 420 ? 12 : 0) + (q[1] > 560 ? 8 : 0)]; });
+    // Knit over the ears and a taller, tapered crown.
+    var p = h.pts.map(function (q) {
+      var x = 512 + (q[0] - 512) * 1.06, y = q[1] - (q[1] < 420 ? 12 : 0) + (q[1] > 560 ? 8 : 0);
+      if (q[1] < 300) { x = 512 + (x - 512) * .97; y -= 14 * (300 - q[1]) / 100; }
+      if (q[1] >= 380 && q[1] <= 530) x = Math.max(x, h.ear + 36);
+      return [x, y];
+    });
     p[p.length - 1] = [512, h.chin + 12];
     var head = mirror(p);
     return smooth(head);
@@ -613,19 +890,42 @@
   var MASKS = [
     { id: 'none', label: 'No mask', tier: 'common', parts: {} },
     { id: 'ski-mask', label: 'Ski mask', tier: 'epic', forces: { hair: 'none', facialHair: 'none', earrings: 'none' }, parts: { mask: function (ctx) {
-      var base = '#1f2232', shade = '#11131d', light = '#33384f';
+      var base = '#1c1f30', mid = '#2a3048', light = '#3d4668', shade = '#0e1019', core = '#06070c';
+      var h = ctx.head, G = geom(ctx), t = G.tip, my = G.my;
       var d = maskShape(ctx), c = clip(ctx, 'ski', d);
-      var neck = 'M436,600L588,600L604,800L420,800Z';
+      var E = function (y, k) { return 512 + (edgeAt(h, y) - 512) * k; };
+      var neck = 'M432,600L592,600L606,800L418,800Z';
+      var plane = jag([[520, h.top - 30], [E(300, .34), 300], [E(380, .5), 380], [E(420, .36), 420], [E(480, .58), 480], [E(560, .42), 560], [E(620, .3), 620], [530, h.chin + 30]], 6, 'skip').concat([[780, h.chin + 40], [780, h.top - 40]]);
+      var ribs = '';
+      for (var x = 392; x <= 632; x += 20) ribs += 'M' + x + ',' + (h.top + 40 + Math.abs(x - 512) * .5) + 'Q' + (512 + (x - 512) * 1.08) + ',440 ' + (512 + (x - 512) * .9) + ',' + (h.chin + 10);
       return '<defs>' + c.def + '</defs>' + shape(neck, base, 9) +
+        g(fill('M520,600H640V800H540Z', shade) + line('M436,640Q512,628 588,640M430,690Q512,678 594,690M426,740Q512,728 598,740', 3, light, 'opacity=".35"')) +
         shape(d, base, 12) + g(
-          fill(poly([[590, 170], [720, 300], [720, 720], [544, 720], [560, 640], [604, 560], [626, 440], [610, 330]]), shade) +
-          fill(poly([[420, 240], [480, 214], [450, 290], [404, 330]]), light) +
-          fill(poly([[420, 404], [500, 398], [490, 446], [426, 446]]), shade) + fill(poly([[530, 398], [610, 404], [604, 446], [536, 446]]), shade) +
-          line('M430,426Q456,416 484,428M540,428Q568,416 594,426', 4, light) +
-          fill(poly([[506, 440], [534, 520], [520, 548], [500, 540]]), light) +
-          line('M476,596Q512,588 548,596', 5, shade) + line('M512,206Q520,320 512,380', 4, shade) +
-          line('M400,260V700M430,230V720M460,214V730M490,206V740M534,206V740M564,214V730M594,230V720M624,260V700', 3, light, 'opacity=".35"'), 'clip-path="' + c.url + '"') +
-        line('M420,790Q512,770 604,790', 6, light);
+          line(ribs, 3, light, 'opacity=".08"') +
+          fill(poly(plane), shade) +
+          fill(poly(jag([[E(300, .9), 300], [E(520, .82), 520], [E(640, .4), 640], [530, h.chin + 30], [780, h.chin + 40], [780, 300]], 5, 'skik')), core, 'opacity=".75"') +
+          // lit planes: forehead, brow ledge, cheekbone, nose ridge and tip, upper lip, chin
+          fill(smooth([[1024 - E(300, .86), 300], [470, h.top + 30], [520, h.top + 20], [506, 330], [1024 - E(380, .5), 372]]), mid) +
+          '' +
+          fill(poly([[408, 396], [500, 384], [506, 398], [414, 412]]), mid) +
+          fill(smooth([[1024 - E(470, .92), 466], [1024 - E(470, .44), 462], [1024 - E(540, .5), 524], [1024 - E(560, .86), 560]]), mid) +
+          fill(smooth([[1024 - E(470, .82), 474], [1024 - E(470, .56), 470], [1024 - E(510, .76), 498]]), light, 'opacity=".45"') +
+          fill(poly([[500, 410], [516, 404], [520, t - 16], [494, t - 8]]), mid) +
+          fill(poly([[502, 420], [510, 418], [508, t - 24], [498, t - 22]]), light) +
+          fill(smooth([[494, t - 14], [530, t - 18], [540, t + 6], [512, t + 16], [486, t + 6]]), mid) +
+          fill(poly([[536, t - 10], [560, t + 4], [540, t + 22], [520, t + 14]]), shade) +
+          fill(poly([[506, t - 8], [518, t - 10], [514, t + 4], [502, t + 4]]), light) +
+          fill(poly([[480, t + 22], [540, t + 22], [544, my - 10], [478, my - 8]]), mid, 'opacity=".7"') +
+          fill(poly([[486, h.chin - 40], [520, h.chin - 44], [512, h.chin - 18], [482, h.chin - 20]]), mid) +
+          // eye hollows and the mouth press
+          fill(poly([[408, 418], [496, 412], [498, 440], [470, 452], [416, 446]]), core, 'opacity=".9"') +
+          fill(poly([[528, 412], [618, 418], [612, 448], [556, 452], [526, 440]]), core) +
+          line('M418,432Q452,422 488,430', 3, light, 'opacity=".5"') +
+          fill(poly([[512 - G.mw, my - 2], [512 + G.mw, my - 4], [512 + G.mw * .7, my + 8], [512 - G.mw * .6, my + 8]]), core, 'opacity=".8"') +
+          fill(poly([[512 - G.mw * .5, my + 22], [512 + G.mw * .6, my + 20], [512 + G.mw * .3, my + 40], [512 - G.mw * .3, my + 38]]), shade) +
+          line('M512,' + (h.top - 6) + 'Q518,' + (h.top + 60) + ' 512,' + (h.top + 120), 4, core, 'opacity=".7"'),
+          'clip-path="' + c.url + '"') + rim(ctx, d, 'skir', 34, 15, 560, .6) + line(smooth(h.pts.slice(3).map(function (q) { return [512 + (q[0] - 512) * 1.06, q[1]]; }), false), 18) +
+        line('M418,790Q512,772 606,790', 6, light, 'opacity=".6"');
     } } },
     { id: 'balaclava', label: 'Balaclava', tier: 'rare', forces: { hair: 'none', facialHair: 'none', earrings: 'none' }, parts: { mask: function (ctx) {
       var base = '#2b2a2c', shade = '#171618';
@@ -721,7 +1021,7 @@
       var brim = 'M318,330C380,310 644,310 706,330C716,354 702,376 680,380C620,362 404,362 344,380C322,376 308,354 318,330Z';
       var c = clip(ctx, 'crown', crown);
       return g(brimShadow() + '<defs>' + c.def + '</defs>' + fill(crown, color) +
-        g(fill(poly([[590, 140], [720, 240], [720, 340], [640, 336], [620, 230]]), shade) + line('M512,150V330M430,170Q450,250 440,332M594,170Q574,250 584,332', 4, shade), 'clip-path="' + c.url + '"') +
+        g(fill(poly([[590, 140], [720, 240], [720, 340], [640, 336], [620, 230]]), shade) + line('M512,150V330M430,170Q450,250 440,332M594,170Q574,250 584,332', 4, shade), 'clip-path="' + c.url + '"') + rim(ctx, crown, 'crim', 30, 13, 590, .8) +
         line(crown, 11) + '<circle cx="512" cy="152" r="9" fill="' + shade + '" stroke="' + INK + '" stroke-width="5"/>' +
         (label ? text(512, 290, 62, labelColor, label, 'letter-spacing="2"') : '') +
         shape(brim, shade, 10) + line('M352,346C440,334 584,334 672,346', 4, INK, 'opacity=".6"'), fit(ctx));
@@ -745,21 +1045,21 @@
     { id: 'cowboy-hat', label: 'Cowboy hat', tier: 'rare', parts: { headwear: function (ctx) {
       var crown = smooth([[512, 166], [574, 146], [624, 166], [644, 236], [650, 306], [512, 304], [374, 306], [380, 236], [400, 166], [450, 146]]);
       var brim = 'M210,330C250,286 420,300 512,302C604,300 774,286 814,330C800,362 712,352 660,350C604,374 420,374 364,350C312,352 224,362 210,330Z';
-      return g(brimShadow() + shape(crown, '#c49b5f', 11) + fill(poly([[580, 150], [640, 200], [650, 300], [600, 300]]), '#94713e') +
+      return g(brimShadow() + fill(crown, '#c49b5f') + fill(poly([[580, 150], [640, 200], [650, 300], [600, 300]]), '#94713e') + rim(ctx, crown, 'cwr', 30, 13, 580, .8) + line(crown, 11) +
         line('M470,170Q512,200 554,170', 6) + fill('M378,270H646V304H378Z', '#3b2616') + line('M378,270H646M378,304H646', 6) +
         shape(brim, '#b48b51', 11) + fill('M600,352C700,350 790,350 814,330C800,362 712,352 660,350Z', '#94713e'), fit(ctx));
     } } },
     { id: 'fedora', label: 'Fedora', tier: 'rare', parts: { headwear: function (ctx) {
       var crown = smooth([[512, 182], [580, 160], [630, 180], [650, 250], [656, 312], [512, 314], [368, 312], [374, 250], [394, 180], [444, 160]]);
       var brim = 'M282,330C320,300 440,308 512,310C584,308 704,300 742,330C724,362 640,354 600,350C560,366 464,366 424,350C384,354 300,362 282,330Z';
-      return g(brimShadow() + shape(crown, '#3a3d44', 11) + line('M480,186Q512,214 544,186', 6) + fill(poly([[590, 166], [650, 230], [656, 310], [610, 310]]), '#24262b') +
+      return g(brimShadow() + fill(crown, '#3a3d44') + fill(poly([[590, 166], [650, 230], [656, 310], [610, 310]]), '#24262b') + rim(ctx, crown, 'fdr', 30, 13, 580, .8) + line(crown, 11) + line('M480,186Q512,214 544,186', 6) +
         fill('M370,278H654V312H370Z', '#7b2f2f') + line('M370,278H654M370,312H654', 6) + shape(brim, '#2e3136', 11), fit(ctx));
     } } },
     { id: 'beanie', label: 'Rust beanie', tier: 'common', parts: { headwear: function (ctx) {
       var dome = smooth(mirror([[512, 150], [604, 160], [668, 214], [690, 290], [688, 330], [512, 330]]));
       var ribs = '';
       for (var x = 346; x <= 680; x += 24) ribs += 'M' + x + ',296V352';
-      return g(shape(dome, '#b9582c', 11) + fill(poly([[600, 160], [690, 260], [690, 320], [640, 300]]), '#863d1c') +
+      return g(fill(dome, '#b9582c') + fill(poly([[600, 160], [690, 260], [690, 320], [640, 300]]), '#863d1c') + rim(ctx, dome, 'bnr', 30, 13, 590, .8) + line(dome, 11) +
         shape('M330,292C420,276 604,276 694,292L700,350C604,338 420,338 324,350Z', '#a84d25', 10) + line(ribs, 4, '#7a3618'), fit(ctx));
     } } },
     { id: 'bandana-navy', label: 'Navy bandana', tier: 'uncommon', parts: { headwear: bandana('#26385f') } },
@@ -775,7 +1075,7 @@
         var inner = smooth(mirror([[512, 176], [616, 192], [680, 266], [704, 400], [694, 560], [640, 680], [512, 730]]));
         return g(shape(outer + inner, hd.base, 12, 'fill-rule="evenodd"') +
           fill(poly([[650, 150], [770, 420], [760, 660], [700, 560], [704, 400], [680, 266]]), hd.shade) +
-          line(inner, 16, hd.inner, 'opacity=".9"') + line(inner, 8), fit(ctx));
+          rim(ctx, outer, 'hdr', 34, 15, 600, .8) + line(inner, 16, hd.inner, 'opacity=".9"') + line(inner, 8), fit(ctx));
       } } }
   ];
 
@@ -815,10 +1115,14 @@
   // require only categories before it. noneWeight is the draw weight of "none" in an
   // optional category, so most characters stay ordinary (docs/art.md, docs/game.md).
   var CATEGORIES = [
-    { id: 'background', label: 'Scene', traits: BACKGROUNDS.map(function (b) { return { id: b.id, label: b.label, tier: b.tier, parts: { background: b.draw } }; }) },
+    { id: 'background', label: 'Scene', traits: BACKGROUNDS.map(function (b) { return { id: b.id, label: b.label, tier: b.tier, parts: { background: function (ctx) { return b.draw(ctx) + halftone(ctx, '#0d0a12'); } } }; }) },
     { id: 'skin', label: 'Skin', traits: SKIN_TONES },
     { id: 'head', label: 'Face shape', traits: HEAD_TRAITS },
     { id: 'age', label: 'Age', traits: AGES },
+    { id: 'eyes', label: 'Eyes', traits: EYES },
+    { id: 'brows', label: 'Brows', traits: BROWS },
+    { id: 'nose', label: 'Nose', traits: NOSES },
+    { id: 'mouth', label: 'Mouth', traits: MOUTHS },
     { id: 'clothing', label: 'Clothing', traits: CLOTHING },
     { id: 'mask', label: 'Mask', optional: true, noneWeight: 450, traits: MASKS },
     { id: 'headwear', label: 'Headwear', optional: true, noneWeight: 300, traits: HEADWEAR },
@@ -838,11 +1142,11 @@
   var HIDES_HAIR_BACK = { 'hood-up': 1 };
 
   var api = {
-    version: 1,
+    version: 2,
     CANVAS: CANVAS, EYE_Y: EYE_Y, INK: INK,
     SLOTS: SLOTS, CATEGORIES: CATEGORIES, TIERS: TIERS,
-    SKIN: SKIN, HAIR: HAIR, HEADS: HEADS,
-    HAT_COVERS_HAIR: HAT_COVERS_HAIR, HIDES_HAIR_BACK: HIDES_HAIR_BACK,
+    SKIN: SKIN, HAIR: HAIR, HEADS: HEADS, EYE_TYPES: EYE_TYPES, BROW_TYPES: BROW_TYPES, NOSE_TYPES: NOSE_TYPES, MOUTH_TYPES: MOUTH_TYPES, EXPRESSIONS: EXPR,
+    HAT_COVERS_HAIR: HAT_COVERS_HAIR, RIM: RIM, BG_LIGHT: BG_LIGHT, HIDES_HAIR_BACK: HIDES_HAIR_BACK,
     helpers: { smooth: smooth, mirror: mirror, poly: poly, line: line, fill: fill, shape: shape, g: g }
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

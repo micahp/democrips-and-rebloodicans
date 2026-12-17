@@ -15,7 +15,16 @@ test('the same seed always builds the same character', () => {
 test('known seeds stay fixed (changing these breaks saved and minted characters)', () => {
   // If a deliberate art or rule change moves these, bump kit.version and update the values.
   const snap = ['alpha', 'houston', '42'].map(s => C.encode(C.generate(s)));
-  assert.deepEqual(snap, ['v1-430240003100000', 'v1-252110751032030', 'v1-930000863000000']);
+  assert.deepEqual(snap, ['v2-4312211030021200000', 'v2-2531005320571300001', 'v2-9300005340012000004']);
+});
+
+test('v1 codes from before the face traits still open', () => {
+  const old = C.decode('v1-430240003100000');
+  assert.ok(old);
+  assert.equal(old.background, 'the-block');
+  assert.equal(old.clothing, 'pinstripes');
+  assert.deepEqual([old.eyes, old.brows, old.nose, old.mouth], ['almond', 'straight', 'straight', 'even']);
+  assert.equal(C.encode(old), 'v2-4302000040003100000');
 });
 
 test('every generated character obeys every pairing rule', () => {

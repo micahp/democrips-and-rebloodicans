@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "canvas": {
     "viewBox": 1024,
     "exportPx": 2048,
@@ -23,7 +23,7 @@
     "headwear",
     "signal"
   ],
-  "reference": "v1-121110010010001",
+  "reference": "v2-1251000010010010001",
   "categories": [
     {
       "id": "background",
@@ -134,9 +134,12 @@
           "slots": [],
           "palette": {
             "label": "Porcelain",
-            "base": "#f0c8a2",
-            "shade": "#cb9572",
-            "light": "#fbe2c8"
+            "base": "#efc39b",
+            "shade": "#b87b58",
+            "light": "#fbe0c2",
+            "deep": "#8f5a40",
+            "lip": "#c47466",
+            "ink": "#5c2a25"
           }
         },
         {
@@ -146,9 +149,12 @@
           "slots": [],
           "palette": {
             "label": "Peach",
-            "base": "#e2a676",
-            "shade": "#b4724c",
-            "light": "#f3c79e"
+            "base": "#dea06f",
+            "shade": "#9e5d3b",
+            "light": "#f1c294",
+            "deep": "#74412a",
+            "lip": "#b05d50",
+            "ink": "#4f2218"
           }
         },
         {
@@ -158,9 +164,12 @@
           "slots": [],
           "palette": {
             "label": "Olive",
-            "base": "#c68e5f",
-            "shade": "#94603b",
-            "light": "#dcae7f"
+            "base": "#c08757",
+            "shade": "#7c4b2c",
+            "light": "#d9a978",
+            "deep": "#5e3820",
+            "lip": "#9b5a46",
+            "ink": "#3f2013"
           }
         },
         {
@@ -170,9 +179,12 @@
           "slots": [],
           "palette": {
             "label": "Bronze",
-            "base": "#a56b43",
-            "shade": "#74472a",
-            "light": "#c38b5d"
+            "base": "#a2683f",
+            "shade": "#603720",
+            "light": "#be8657",
+            "deep": "#472815",
+            "lip": "#7f4433",
+            "ink": "#2f160c"
           }
         },
         {
@@ -182,9 +194,12 @@
           "slots": [],
           "palette": {
             "label": "Umber",
-            "base": "#7b4a2e",
-            "shade": "#52301c",
-            "light": "#97643f"
+            "base": "#7d4c2e",
+            "shade": "#442615",
+            "light": "#946139",
+            "deep": "#321b0e",
+            "lip": "#5f3022",
+            "ink": "#200f07"
           }
         },
         {
@@ -194,9 +209,12 @@
           "slots": [],
           "palette": {
             "label": "Ebony",
-            "base": "#5a3521",
-            "shade": "#3a2113",
-            "light": "#77492e"
+            "base": "#5e3822",
+            "shade": "#311b0e",
+            "light": "#76492d",
+            "deep": "#22120a",
+            "lip": "#47241a",
+            "ink": "#170a04"
           }
         }
       ]
@@ -245,6 +263,36 @@
             "head"
           ],
           "file": "art/traits/head/long.svg"
+        },
+        {
+          "id": "heart",
+          "label": "Heart",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/heart.svg"
+        },
+        {
+          "id": "angular",
+          "label": "High cheekbones",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/angular.svg"
+        },
+        {
+          "id": "broad",
+          "label": "Broad",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/broad.svg"
         }
       ]
     },
@@ -276,6 +324,178 @@
             "face"
           ],
           "file": "art/traits/age/weathered.svg"
+        }
+      ]
+    },
+    {
+      "id": "eyes",
+      "label": "Eyes",
+      "optional": false,
+      "traits": [
+        {
+          "id": "almond",
+          "label": "Almond",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "hooded",
+          "label": "Hooded",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "round",
+          "label": "Round",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "narrow",
+          "label": "Narrow",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "deep-set",
+          "label": "Deep-set",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "downturned",
+          "label": "Downturned",
+          "tier": "uncommon",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "brows",
+      "label": "Brows",
+      "optional": false,
+      "traits": [
+        {
+          "id": "straight",
+          "label": "Straight",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "arched",
+          "label": "Arched",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "thick",
+          "label": "Thick",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "thin",
+          "label": "Thin",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "angled",
+          "label": "Angled",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "heavy",
+          "label": "Low and heavy",
+          "tier": "uncommon",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "nose",
+      "label": "Nose",
+      "optional": false,
+      "traits": [
+        {
+          "id": "straight",
+          "label": "Straight",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "broad",
+          "label": "Broad",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "aquiline",
+          "label": "Aquiline",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "wide",
+          "label": "Wide bridge",
+          "tier": "common",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "mouth",
+      "label": "Mouth",
+      "optional": false,
+      "traits": [
+        {
+          "id": "even",
+          "label": "Even",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "full",
+          "label": "Full",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "thin",
+          "label": "Thin",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "wide",
+          "label": "Wide",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "small",
+          "label": "Small",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "downturned",
+          "label": "Downturned",
+          "tier": "uncommon",
+          "slots": []
         }
       ]
     },
@@ -667,9 +887,9 @@
           "slots": [],
           "palette": {
             "label": "Black",
-            "base": "#2a211c",
-            "shade": "#120d0a",
-            "light": "#4a3b31"
+            "base": "#2a2224",
+            "shade": "#120d0e",
+            "light": "#5b5163"
           }
         },
         {
@@ -680,8 +900,8 @@
           "palette": {
             "label": "Brown",
             "base": "#563521",
-            "shade": "#331e12",
-            "light": "#7a5034"
+            "shade": "#311c10",
+            "light": "#7c5236"
           }
         },
         {
@@ -692,8 +912,8 @@
           "palette": {
             "label": "Auburn",
             "base": "#86401f",
-            "shade": "#57240f",
-            "light": "#ad5b31"
+            "shade": "#55230e",
+            "light": "#b05e33"
           }
         },
         {
@@ -703,9 +923,9 @@
           "slots": [],
           "palette": {
             "label": "Blond",
-            "base": "#cfa45c",
-            "shade": "#97713a",
-            "light": "#e8c985"
+            "base": "#c99c55",
+            "shade": "#8f6934",
+            "light": "#e6c683"
           }
         },
         {
@@ -715,9 +935,9 @@
           "slots": [],
           "palette": {
             "label": "Gray",
-            "base": "#9b958d",
-            "shade": "#68635c",
-            "light": "#c6c0b6"
+            "base": "#958f87",
+            "shade": "#625d57",
+            "light": "#c3bdb3"
           }
         },
         {
@@ -727,9 +947,9 @@
           "slots": [],
           "palette": {
             "label": "White",
-            "base": "#dcd5c8",
-            "shade": "#a59d90",
-            "light": "#f4efe5"
+            "base": "#d8d1c4",
+            "shade": "#9f978a",
+            "light": "#f3eee4"
           }
         }
       ]

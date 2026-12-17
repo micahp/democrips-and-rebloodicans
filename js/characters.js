@@ -177,6 +177,9 @@
   }
   function decode(code) {
     var m = /^v(\d+)-([0-9a-z]+)$/.exec(String(code || '').trim());
+    // v1 codes predate the eyes, brows, nose and mouth traits (inserted after age, same order
+    // otherwise): they open with the default features so old saves and links still work.
+    if (m && +m[1] === 1 && m[2].length === CATS.length - 4) m = [m[0], String(kit.version), m[2].slice(0, 4) + '0000' + m[2].slice(4)];
     if (!m || +m[1] !== kit.version || m[2].length !== CATS.length) return null;
     var picks = {};
     for (var i = 0; i < CATS.length; i++) {
@@ -191,7 +194,7 @@
   // ---------- rarity ----------
   // Score = sum of -log2(share of the trait within its category). Thresholds put roughly
   // 50 / 30 / 12 / 6 / 2 percent of seeded characters in each tier (see tests). Exploratory.
-  var RARITY_CUTS = [['legendary', 39.4], ['epic', 36.8], ['rare', 34.7], ['uncommon', 31.7], ['common', -1]];
+  var RARITY_CUTS = [['legendary', 50.39], ['epic', 47.96], ['rare', 45.78], ['uncommon', 42.72], ['common', -1]];
   function rarity(picks) {
     var score = 0;
     CATS.forEach(function (c) {
@@ -232,6 +235,7 @@
       uid: uid,
       traits: picks,
       skin: kit.SKIN[picks.skin],
+      rim: kit.BG_LIGHT[picks.background] || kit.RIM,
       hair: kit.HAIR[picks.hairColor],
       head: c.head[picks.head].shape,
       clothing: clothing,
@@ -239,12 +243,18 @@
       detailRng: function () { return rng('detail:' + d); }
     };
   }
+  // Paper grain, blotchy paint and a vignette over everything, so every portrait shares one finish.
   function finish(ctx) {
     var u = ctx.uid;
     return '<defs><filter id="' + u + '-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/>' +
       '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .09 0 0 0 0 .07 0 0 0 0 .05 0 0 0 -2.2 1.25"/></filter>' +
-      '<radialGradient id="' + u + '-vig" cx=".5" cy=".45" r=".75"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".32"/></radialGradient></defs>' +
-      '<rect width="1024" height="1024" filter="url(#' + u + '-grain)" opacity=".35"/><rect width="1024" height="1024" fill="url(#' + u + '-vig)"/>';
+      '<filter id="' + u + '-blot" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".012 .03" numOctaves="3" seed="3" result="n"/>' +
+      '<feColorMatrix in="n" type="matrix" values="0 0 0 0 .08 0 0 0 0 .05 0 0 0 0 .1 0 0 0 -3 1.9"/></filter>' +
+      '<linearGradient id="' + u + '-key" x1="0" y1="0" x2="1" y2=".3"><stop offset=".45" stop-color="#140f1c" stop-opacity="0"/><stop offset="1" stop-color="#140f1c" stop-opacity=".3"/></linearGradient>' +
+      '<radialGradient id="' + u + '-vig" cx=".5" cy=".45" r=".75"><stop offset=".58" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></radialGradient></defs>' +
+      '<rect width="1024" height="1024" fill="url(#' + u + '-key)"/>' +
+      '<rect width="1024" height="1024" filter="url(#' + u + '-blot)" opacity=".05"/>' +
+      '<rect width="1024" height="1024" filter="url(#' + u + '-grain)" opacity=".16"/><rect width="1024" height="1024" fill="url(#' + u + '-vig)"/>';
   }
   // Returns {slot: svgFragment} so callers can export each layer on its own.
   function layers(picks, opts) {
@@ -299,18 +309,18 @@
   // ---------- base characters ----------
   // Descriptive IDs (never a party or a job). Saves keep the ID when the art changes.
   var BASE = [
-    { id: 'denim', name: 'Denim', traits: { background: 'port-cranes', skin: 'olive', head: 'oval', age: 'seasoned', clothing: 'denim', mask: 'none', headwear: 'none', hair: 'buzz', hairColor: 'black', expression: 'steady', facialHair: 'stubble', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'vote-pin' } },
-    { id: 'pinstripes', name: 'Pinstripes', traits: { background: 'the-block', skin: 'umber', head: 'square', age: 'seasoned', clothing: 'pinstripes', mask: 'none', headwear: 'none', hair: 'slick-back', hairColor: 'black', expression: 'smug', facialHair: 'goatee', jewelry: 'gold-chain', earrings: 'studs', eyewear: 'none', signal: 'none' } },
-    { id: 'flannel', name: 'Flannel', traits: { background: 'water-tower', skin: 'peach', head: 'square', age: 'weathered', clothing: 'flannel', mask: 'none', headwear: 'red-cap', hair: 'receding', hairColor: 'gray', expression: 'tired', facialHair: 'mustache', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'none' } },
-    { id: 'masked-guest', name: 'Masked guest', traits: { background: 'broadcast', skin: 'umber', head: 'square', age: 'seasoned', clothing: 'racing-jacket', mask: 'ski-mask', headwear: 'none', hair: 'none', hairColor: 'black', expression: 'stern', facialHair: 'none', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'none' } },
-    { id: 'union-hall', name: 'Union hall', traits: { background: 'port-cranes', skin: 'bronze', head: 'round', age: 'seasoned', clothing: 'work-shirt', mask: 'none', headwear: 'union-cap', hair: 'buzz', hairColor: 'black', expression: 'stern', facialHair: 'full-beard', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'union-pin' } },
-    { id: 'courthouse', name: 'Courthouse', traits: { background: 'courthouse', skin: 'porcelain', head: 'oval', age: 'weathered', clothing: 'blazer', mask: 'none', headwear: 'none', hair: 'bun', hairColor: 'white', expression: 'intense', facialHair: 'none', jewelry: 'pearls', earrings: 'none', eyewear: 'readers', signal: 'campaign-button' } },
-    { id: 'ranch', name: 'Ranch', traits: { background: 'ranch', skin: 'olive', head: 'long', age: 'weathered', clothing: 'western-jacket', mask: 'none', headwear: 'cowboy-hat', hair: 'receding', hairColor: 'white', expression: 'stern', facialHair: 'mustache', jewelry: 'bolo', earrings: 'none', eyewear: 'none', signal: 'none' } },
-    { id: 'the-block', name: 'The block', traits: { background: 'the-block', skin: 'ebony', head: 'oval', age: 'young', clothing: 'hoodie', mask: 'none', headwear: 'none', hair: 'locs', hairColor: 'black', expression: 'steady', facialHair: 'none', jewelry: 'none', earrings: 'hoops', eyewear: 'none', signal: 'raised-fist' } },
-    { id: 'tracksuit', name: 'Tracksuit', traits: { background: 'gulf-palms', skin: 'bronze', head: 'square', age: 'young', clothing: 'track-jacket', mask: 'none', headwear: 'none', hair: 'cornrows', hairColor: 'black', expression: 'smug', facialHair: 'goatee', jewelry: 'gold-chain', earrings: 'studs', eyewear: 'aviators', signal: 'none' } },
-    { id: 'organizer', name: 'Organizer', traits: { background: 'capitol-dome', skin: 'umber', head: 'round', age: 'young', clothing: 'plain-tee', mask: 'none', headwear: 'none', hair: 'afro', hairColor: 'brown', expression: 'grin', facialHair: 'none', jewelry: 'none', earrings: 'hoops', eyewear: 'none', signal: 'vote-pin' } },
-    { id: 'night-shift', name: 'Night shift', traits: { background: 'flat-slate', skin: 'peach', head: 'long', age: 'young', clothing: 'hoodie', mask: 'bandana-mask', headwear: 'hood-up', hair: 'buzz', hairColor: 'auburn', expression: 'intense', facialHair: 'none', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'none' } },
-    { id: 'beltway', name: 'Beltway', traits: { background: 'capitol-dome', skin: 'porcelain', head: 'square', age: 'seasoned', clothing: 'navy-suit', mask: 'none', headwear: 'none', hair: 'slick-back', hairColor: 'blond', expression: 'grin', facialHair: 'none', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'flag-pin' } }
+    { id: 'denim', name: 'Denim', traits: { background: 'port-cranes', skin: 'olive', head: 'angular', age: 'seasoned', eyes: 'almond', brows: 'straight', nose: 'straight', mouth: 'even', clothing: 'denim', mask: 'none', headwear: 'none', hair: 'buzz', hairColor: 'black', expression: 'steady', facialHair: 'stubble', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'vote-pin' } },
+    { id: 'pinstripes', name: 'Pinstripes', traits: { background: 'the-block', skin: 'umber', head: 'broad', age: 'seasoned', eyes: 'hooded', brows: 'heavy', nose: 'broad', mouth: 'full', clothing: 'pinstripes', mask: 'none', headwear: 'none', hair: 'slick-back', hairColor: 'black', expression: 'smug', facialHair: 'goatee', jewelry: 'gold-chain', earrings: 'studs', eyewear: 'none', signal: 'none' } },
+    { id: 'flannel', name: 'Flannel', traits: { background: 'water-tower', skin: 'peach', head: 'square', age: 'weathered', eyes: 'downturned', brows: 'thick', nose: 'button', mouth: 'thin', clothing: 'flannel', mask: 'none', headwear: 'red-cap', hair: 'receding', hairColor: 'gray', expression: 'tired', facialHair: 'mustache', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'none' } },
+    { id: 'masked-guest', name: 'Masked guest', traits: { background: 'broadcast', skin: 'umber', head: 'square', age: 'seasoned', eyes: 'almond', brows: 'straight', nose: 'straight', mouth: 'even', clothing: 'racing-jacket', mask: 'ski-mask', headwear: 'none', hair: 'none', hairColor: 'black', expression: 'stern', facialHair: 'none', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'none' } },
+    { id: 'union-hall', name: 'Union hall', traits: { background: 'port-cranes', skin: 'bronze', head: 'round', age: 'seasoned', eyes: 'deep-set', brows: 'thick', nose: 'wide', mouth: 'wide', clothing: 'work-shirt', mask: 'none', headwear: 'union-cap', hair: 'buzz', hairColor: 'black', expression: 'stern', facialHair: 'full-beard', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'union-pin' } },
+    { id: 'courthouse', name: 'Courthouse', traits: { background: 'courthouse', skin: 'porcelain', head: 'heart', age: 'weathered', eyes: 'narrow', brows: 'thin', nose: 'aquiline', mouth: 'thin', clothing: 'blazer', mask: 'none', headwear: 'none', hair: 'bun', hairColor: 'white', expression: 'intense', facialHair: 'none', jewelry: 'pearls', earrings: 'none', eyewear: 'readers', signal: 'campaign-button' } },
+    { id: 'ranch', name: 'Ranch', traits: { background: 'ranch', skin: 'olive', head: 'long', age: 'weathered', eyes: 'deep-set', brows: 'angled', nose: 'long', mouth: 'downturned', clothing: 'western-jacket', mask: 'none', headwear: 'cowboy-hat', hair: 'receding', hairColor: 'white', expression: 'stern', facialHair: 'mustache', jewelry: 'bolo', earrings: 'none', eyewear: 'none', signal: 'none' } },
+    { id: 'the-block', name: 'The block', traits: { background: 'the-block', skin: 'ebony', head: 'oval', age: 'young', eyes: 'almond', brows: 'arched', nose: 'wide', mouth: 'full', clothing: 'hoodie', mask: 'none', headwear: 'none', hair: 'locs', hairColor: 'black', expression: 'steady', facialHair: 'none', jewelry: 'none', earrings: 'hoops', eyewear: 'none', signal: 'raised-fist' } },
+    { id: 'tracksuit', name: 'Tracksuit', traits: { background: 'gulf-palms', skin: 'bronze', head: 'square', age: 'young', eyes: 'narrow', brows: 'angled', nose: 'straight', mouth: 'small', clothing: 'track-jacket', mask: 'none', headwear: 'none', hair: 'cornrows', hairColor: 'black', expression: 'smug', facialHair: 'goatee', jewelry: 'gold-chain', earrings: 'studs', eyewear: 'aviators', signal: 'none' } },
+    { id: 'organizer', name: 'Organizer', traits: { background: 'capitol-dome', skin: 'umber', head: 'round', age: 'young', eyes: 'almond', brows: 'arched', nose: 'broad', mouth: 'wide', clothing: 'plain-tee', mask: 'none', headwear: 'none', hair: 'afro', hairColor: 'brown', expression: 'grin', facialHair: 'none', jewelry: 'none', earrings: 'hoops', eyewear: 'none', signal: 'vote-pin' } },
+    { id: 'night-shift', name: 'Night shift', traits: { background: 'flat-slate', skin: 'peach', head: 'long', age: 'young', eyes: 'hooded', brows: 'straight', nose: 'straight', mouth: 'even', clothing: 'hoodie', mask: 'bandana-mask', headwear: 'hood-up', hair: 'buzz', hairColor: 'auburn', expression: 'intense', facialHair: 'none', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'none' } },
+    { id: 'beltway', name: 'Beltway', traits: { background: 'capitol-dome', skin: 'porcelain', head: 'oval', age: 'seasoned', eyes: 'round', brows: 'straight', nose: 'button', mouth: 'wide', clothing: 'navy-suit', mask: 'none', headwear: 'none', hair: 'slick-back', hairColor: 'blond', expression: 'grin', facialHair: 'none', jewelry: 'none', earrings: 'none', eyewear: 'none', signal: 'flag-pin' } }
   ];
 
   var api = {
