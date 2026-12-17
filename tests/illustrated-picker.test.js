@@ -1,8 +1,8 @@
 /* Test the actual picker controller against a minimal DOM/Canvas harness. No browser dependency. */
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),A=require('../js/illustrated-art.js');
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path'),A=require('../js/illustrated-art.js'),C=require('../js/collection.js');
 const source=fs.readFileSync(path.join(__dirname,'../js/illustrated-picker.js'),'utf8');
-function setup(hash='',failAsset=''){
- const elements=new Map(),downloads=[],handlers={},canvasList=[],loc={hash},notes={};
+function setup(hash='',failAsset='',localStorage=null){
+ const elements=new Map(),downloads=[],handlers={},canvasList=[],loc={hash,href:'https://example.test/index.html'+hash,assign(s){this.target=s}},notes={};
  class Element{
   constructor(tag,id){this.tagName=tag;this.children=[];this.attributes={};this.dataset={};this.value='';this.textContent='';if(id)this.id=id;}
   set id(id){this._id=id;elements.set(id,this);}
@@ -12,6 +12,7 @@ function setup(hash='',failAsset=''){
   setAttribute(k,v){this.attributes[k]=String(v);}
   querySelectorAll(tag){return this.children.filter(e=>e.tagName===tag);}
   getContext(){const ctx={draws:[],drawImage:(img,...coords)=>ctx.draws.push([img.src,...coords])};this.context=ctx;return ctx;}
+  toDataURL(){return 'data:image/png;base64,AAAA'}
   toBlob(fn,mime){const blob={mime,width:this.width,height:this.height,draws:this.context.draws};queueMicrotask(()=>fn(blob));}
   click(){if(this.onclick)this.onclick();if(this.tagName==='a')downloads.push({name:this.download,blob:notes[this.href]});}
   remove(){if(this.parent)this.parent.children=this.parent.children.filter(x=>x!==this);}
@@ -22,13 +23,14 @@ function setup(hash='',failAsset=''){
   body:new Element('body')
  };
  for(const id of ['controls','cast','notes','myname','meta','choose','create','tab-choose','tab-create','seed','from-seed','shuffle','png','art-status','party','pledge','stats','preview-art','avatar-art'])new Element(id.includes('-art')?'canvas':'div',id);
+ if(localStorage)for(const id of ['save-portrait','play-portrait','export-draft','share-link','copy-link','collection-status','saved-list'])new Element('div',id);
  elements.get('party').value='Independent';
  elements.get('stats').textContent='4 days left / $0 / 1 votes';
  class ImageMock{
   set src(v){this._src=v;this.naturalWidth=this.naturalHeight=1254;queueMicrotask(()=>v===failAsset?this.onerror():this.onload());}
   get src(){return this._src;}
  }
- const sandbox={DRIllustrated:A,document,Image:ImageMock,location:loc,history:{replaceState:(a,b,h)=>{loc.hash=h}},URLSearchParams,URL:{createObjectURL:blob=>{const uri='blob:'+Object.keys(notes).length;notes[uri]=blob;return uri;},revokeObjectURL:()=>{}},window:{addEventListener:(k,fn)=>handlers[k]=fn},setTimeout:()=>{},crypto:{getRandomValues:a=>a[0]=12345}};
+ const sandbox={DRIllustrated:A,DRCollection:localStorage?C:undefined,localStorage,Blob,document,Image:ImageMock,location:loc,history:{replaceState:(a,b,h)=>{loc.hash=h;loc.href='https://example.test/index.html'+h}},URLSearchParams,URL:{createObjectURL:blob=>{const uri='blob:'+Object.keys(notes).length;notes[uri]=blob;return uri;},revokeObjectURL:()=>{}},window:{addEventListener:(k,fn)=>handlers[k]=fn},setTimeout:()=>{},crypto:{getRandomValues:a=>a[0]=12345}};
  vm.runInNewContext(source,sandbox);
  const flush=()=>new Promise(resolve=>setImmediate(resolve));
  return {elements,downloads,handlers,loc,flush,canvasList};
@@ -63,4 +65,19 @@ test('failed atlas load reports a retryable error instead of broken images',asyn
  const h=setup('','art/illustrated/characters3.webp');await h.flush();
  assert.match(h.elements.get('art-status').textContent,/Could not load.*Reload to retry/);
  assert.equal(h.elements.get('cast').children.length,0);
+});
+
+
+test('creator saves the selected art, exports draft, shares and routes to game; reload restores saved portrait',async()=>{
+ const data=new Map(),storage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v)};
+ const h=setup('#c=art3-057','',storage);await h.flush();
+ const $=id=>h.elements.get(id);
+ assert.equal($('share-link').value,'https://example.test/index.html#c=art3-057');
+ assert.equal($('create').hidden,false);
+ $('save-portrait').click();assert.deepEqual(C.read(storage),{active:'art3-057',codes:['art3-057']});
+ $('export-draft').click();assert.equal(h.downloads[0].name,'dr-art3-057.draft.json');
+ const m=JSON.parse(await h.downloads[0].blob.text());assert.equal(m.properties.portrait_code,'art3-057');assert.match(m.image,/data:image\/png/);
+ $('play-portrait').click();assert.equal(h.loc.target,'game.html#c=art3-057');
+ const reload=setup('','',storage);await reload.flush();assert.equal(reload.loc.hash,'#c=art3-057');
+ $('saved-list').children[0].children[2].click();assert.deepEqual(C.read(storage),{active:null,codes:[]});
 });

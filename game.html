@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas • Democrips &amp; Rebloodicans</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:980px;background:#faf4e6;color:#211e1b;font:17px/1.4 system-ui}header,section{border-top:3px solid;padding:14px 0}header{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1px}nav{display:flex;gap:16px}a{color:#223c51;text-underline-offset:3px}h1,h2,p{margin:0 0 12px}h1{font:900 clamp(42px,7vw,80px)/1 Georgia;letter-spacing:-.05em}h2{font:700 26px Georgia}main{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:20px}button,input,select{background:transparent;color:inherit;font:inherit;padding:11px;border:2px solid;width:100%;margin:4px 0}button{cursor:pointer;font-weight:650}button:hover:enabled{background:#22201e;color:white}button:disabled{opacity:.5;cursor:default}.action{background:#223c51;color:white}label{display:block;margin-top:10px;font-size:15px}#portrait{display:block;width:min(100%,240px);height:auto;aspect-ratio:1;border:2px solid;margin-bottom:10px}.stats{background:#223c51;color:white;padding:16px;font-weight:bold;margin-bottom:10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}small{color:#694f3a}#message{min-height:1.5em;color:#694f3a}.muted{font-size:14px} @media(max-width:730px){main{grid-template-columns:1fr;gap:6px}body{padding:16px}}
+[hidden]{display:none!important}
+</style></head><body>
+<header>Democrips &amp; Rebloodicans <nav><a href="index.html">Create</a><a href="game.html" aria-current="page">Play</a></nav></header>
+<h1>Welcome to Texas.</h1><p>Start with a shift and build a political life.</p>
+<main><section><h2>Your citizen</h2><canvas id="portrait" width="240" height="240" role="img" hidden></canvas>
+<p id="portrait-label"></p><p><a href="index.html" id="edit-portrait">Change portrait</a></p>
+<form id="register"><label for="name">Fictional name</label><input id="name" maxlength="48" required autocomplete="off" placeholder="Your citizen's name">
+<label for="party">Affiliation</label><select id="party"><option>Independent</option><option>Democrips</option><option>Rebloodicans</option></select>
+<button id="join" class="action">Register in Texas</button></form>
+<div id="profile" hidden><h2 id="citizen-name"></h2><p id="citizen-party"></p><small>Houston, Texas</small></div>
+</section><section><h2>Daily jobs</h2><div class="stats" aria-live="polite"><span id="cash">—</span><span id="energy">—</span></div><button id="work" disabled>Work a shift · +$100 / −1 energy</button>
+<p id="message" role="status"></p><small>Three energy per UTC day. This prototype saves on your device and uses fictional currency. The game is independent of your portrait.</small>
+<hr><h2>Campaign practice</h2><p>Try the original four-day election scenario.</p><p><a id="campaign" href="campaign.html">Practice running for governor</a></p>
+</section></main>
+<script src="js/illustrated-art.js"></script><script src="js/collection.js"></script><script src="js/citizen.js"></script><script src="js/game.js"></script>
+</body></html>

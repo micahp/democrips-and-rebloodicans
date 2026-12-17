@@ -16,13 +16,14 @@ An illustrated political satire project inspired by Kendrick Lamar’s **Hood Po
 
 ## Start here
 
-Download or clone this repository, then serve it with a static HTTP server (the [picker docs](docs/illustrated-picker.md) call for a static HTTP server). For example, `python -m http.server 8000` from the repository folder, then open http://localhost:8000/index.html. Pick a character or build your own, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same. `npm test` runs the checks.
+Download or clone this repository, then serve it with a static HTTP server (the [picker docs](docs/illustrated-picker.md) call for a static HTTP server). For example, `python -m http.server 8000` from the repository folder, then open http://localhost:8000/index.html. Choose or customize a portrait, download it, save it to your local collection, and open [the game](game.html) with your selection. Register a fictional Texas citizen and earn in-game cash from daily jobs. [Campaign practice](campaign.html) preserves the original four-turn election. `npm test` runs the checks.
 
 ![Nine illustrated portraits from the current PFP picker](art/illustrated/expanded-preview.jpg)
 
 The [illustrated character picker](docs/illustrated-picker.md) has nine portrait identities, 36 illustrated outfit/headwear variants and eight backgrounds (288 combinations). The [legacy procedural character kit](docs/characters.md) remains available separately.
 
-The local experiment uses a simulated opponent and resets on reload. Multiplayer, persistence, permanent loss, blockchain and payments remain design work.
+The creator and guest citizen persist on the same browser using local storage. Campaign practice resets on reload. There is no server-side account, wallet, actual mint, shared economy or cross-device ownership. See [release plan and acceptance criteria](docs/releases.md) for the path from the working guest release to testnet minting and multiplayer.
 
 The archive includes third-party reference material and AI illustrations. Inclusion records the creative process. It grants no commercial rights to source images, likenesses or marks. Check attribution, usage rights and context before distribution or minting.
+
 

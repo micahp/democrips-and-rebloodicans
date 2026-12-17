@@ -15,4 +15,5 @@ Proposed thresholds for a small pilot, subject to revision before recruiting.
 
 Store accounts and cosmetic IDs separately from people, residences, crews, offices and election records. Record accepted actions with actor, season, timestamp and unique request ID. Resolve cash and energy together. Freeze eligibility before counting votes. Test duplicate submissions, ties, expired terms, disconnected clients and replacements. A second user should be able to see the same verified result after refresh.
 
-Hold payments, token contracts, national government and permanent elimination until players demonstrate a reason to return. No social publishing or token distribution is automated here.
+Develop a testnet mint pipeline in parallel with the guest game so cleared art can be launched independently. Production payments and token distribution remain a separate deployment decision; the local job loop must not gate collectible testing. Hold national government and permanent elimination until retention and population support them. See [release plan](releases.md). No social publishing or token distribution is automated here.
+

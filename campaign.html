@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Campaign practice</title>
+<style>*{box-sizing:border-box}body{margin:auto;padding:24px;max-width:650px;background:#faf4e6;color:#211e1b;font:17px/1.4 system-ui}a{color:#223c51}h1{font:900 clamp(38px,8vw,72px)/1 Georgia;letter-spacing:-.05em}button,select{font:inherit;padding:12px;border:2px solid;background:transparent;color:inherit;margin:5px 0;width:100%}button:disabled{opacity:.5}button:enabled{cursor:pointer}label{display:block;margin-top:12px}.stats{background:#223c51;color:white;padding:16px;font-weight:bold;margin-top:20px}</style></head><body>
+<nav><a href="game.html" id="back">Return to Texas</a></nav><h1>Run for governor.</h1><p>Four days. A rival with six votes. Can you get seven?</p><p><small>Practice results do not affect your citizen account.</small></p>
+<label>Affiliation<select id="party"><option>Independent</option><option>Democrips</option><option>Rebloodicans</option></select></label>
+<label>First pledge<select id="pledge"><option>Raise the minimum wage</option><option>Cut business taxes</option><option>Publish every donation</option></select></label>
+<div aria-live="polite"><div id="stats" class="stats"></div><h2 id="result"></h2></div>
+<button id="walk">Knock on doors · +1 vote</button><button id="shift">Work a shift · +$100</button><button id="deal">Take a donation · +$200, −1 vote (need 2)</button><button id="ad">Run a radio ad · −$100, +4 votes</button>
+<ol id="log"></ol><button id="reset">Start over</button><small>One action per day. Your ballot is the first vote. A tie triggers a runoff outside this demo. Reloading clears the race.</small>
+<script>
+const el=id=>document.getElementById(id);
+const moves={walk:[0,1],shift:[100,0],deal:[200,-1],ad:[-100,4]};
+let days,cash,votes;
+function render(){
+ const done=days===0;
+ el('stats').textContent=days+' days left / $'+cash+' / '+votes+' votes';
+ el('result').textContent=done?(votes>6?'Elected':votes===6?'Runoff':'Defeated')+' • '+el('party').value+' • '+el('pledge').value:'';
+ for(const [key,[cost]] of Object.entries(moves))el(key).disabled=done||cash+cost<0||(key==="deal"&&votes<=1);
+ el('party').disabled=el('pledge').disabled=days<4;
+}
+for(const [key,[money,support]] of Object.entries(moves)){
+ el(key).onclick=()=>{
+  if(el(key).disabled)return;
+  cash+=money;votes=Math.max(0,votes+support);days--;
+  const entry=document.createElement('li');
+  entry.textContent=el(key).textContent.split(' · ')[0]+' → $'+cash+', '+votes+' votes';
+  el('log').append(entry);render();
+ };
+}
+function reset(){days=4;cash=0;votes=1;el('log').replaceChildren();render()}
+el('reset').onclick=reset;reset();el('back').href='game.html'+location.hash;
+</script></body></html>
