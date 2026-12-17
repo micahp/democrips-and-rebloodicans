@@ -1,5 +1,11 @@
 # Illustrator handoff
 
+## Main style reference
+
+![Main style reference: trait system and character concept](../art/concepts/traits.png)
+
+This board is the main stylistic reference. New art should match its outline weight, flat cel-shaded color, and trait system. Where other boards or frames disagree with it, this one wins.
+
 ## Start Here
 the art direction is based on gta vice city/ Chinatown Wars era gta graphics
 
@@ -19,16 +25,15 @@ The thick dark lines. this is a distinct style people can remember and identify 
 
 For editorial work, keep the original crop, gesture, cast and objects. Draw a variable heavy outer contour, fewer interior lines and angular shadow masses. Use two or three values per material. Reserve saturation for the detail that makes the picture recognizable. Leave dramatic lighting in the room where it happened. Compare the [five pairs](editorial.md) at phone size.
 
-For general artwork, consider everything above and these images below.
+For general artwork, match the main style reference above.
 
-## Cheat sheets and Trait sheets and Style guide
+## Supporting concept boards
 
-| Ensemble and tone | First trait study |
-|---|---|
-| ![Lineup](../art/concepts/lineup.png) | ![Traits](../art/concepts/traits.png) |
-| ![Trait library](../art/concepts/library.png) | ![Portrait range](../art/concepts/range.png) |
+| Ensemble and tone | Trait library | Portrait range |
+|---|---|---|
+| ![Lineup](../art/concepts/lineup.png) | ![Trait library](../art/concepts/library.png) | ![Portrait range](../art/concepts/range.png) |
 
-Use these boards for variety. The interview sets the finish. Occupation labels, rarity and faction stereotypes on the boards are exploratory.
+Use these for information and variety only. They do not set the style. The main style reference above sets the finish. Occupation labels, rarity and faction stereotypes on the boards are exploratory.
 
 ## First portrait delivery
 

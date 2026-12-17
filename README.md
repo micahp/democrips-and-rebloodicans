@@ -22,3 +22,6 @@ The local experiment uses a simulated opponent and resets on reload. Multiplayer
 
 The archive includes third-party reference material and AI illustrations. Inclusion records the creative process. It grants no commercial rights to source images, likenesses or marks. Check attribution, usage rights and context before distribution or minting.
 
+## Main stylistic reference
+
+![Main stylistic reference: trait system and character concept](art/concepts/traits.png)
