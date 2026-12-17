@@ -10,6 +10,10 @@ An illustrated political satire project inspired by Kendrick Lamar’s **Hood Po
 
 ![Masked interview, illustrated from the submitted frame](art/editorial/interview.png)
 
+## Main stylistic reference
+
+![Main stylistic reference: trait system and character concept](art/concepts/traits.png)
+
 ## Start here
 
 Download or clone this repository, then serve it with a static HTTP server (the [picker docs](docs/illustrated-picker.md) call for a static HTTP server). For example, `python -m http.server 8000` from the repository folder, then open http://localhost:8000/index.html. Pick a character or build your own, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same. `npm test` runs the checks.
@@ -22,6 +26,3 @@ The local experiment uses a simulated opponent and resets on reload. Multiplayer
 
 The archive includes third-party reference material and AI illustrations. Inclusion records the creative process. It grants no commercial rights to source images, likenesses or marks. Check attribution, usage rights and context before distribution or minting.
 
-## Main stylistic reference
-
-![Main stylistic reference: trait system and character concept](art/concepts/traits.png)
