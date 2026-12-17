@@ -7,6 +7,9 @@ let active=null;
  try{if(C)active=A.decode(C.read(localStorage).active)}catch(e){if($('collection-status'))$('collection-status').textContent=e.message}
  let draft=saved()||active||{...A.defaultLook},images=null;
 const controls=$('controls'),cast=$('cast');
+// Labels are presentation only: versioned artwork IDs and metadata stay stable.
+const displayLabels={'close-cut':'Obama',trump:'Trump','ye-masked':'Kanye (Ye)',mustache:'Rustic man',ginger:'Young redhead'};
+const displayName=face=>displayLabels[face.id]||face.label;
 function paint(canvas,t,size){
  canvas.width=canvas.height=size;
  const ctx=canvas.getContext('2d');ctx.imageSmoothingQuality='high';
@@ -18,16 +21,16 @@ function update(){
  paint($('preview-art'),draft,414);
  paint($('avatar-art'),draft,96);
  const face=A.portraits.find(p=>p.id===draft.face);
- $('myname').textContent=face.label+' portrait';
+ $('myname').textContent=displayName(face)+' portrait';
  $('meta').textContent=A.describe(draft)+' · '+A.encode(draft);
  for(const c of A.categories){
   const select=$('choice-'+c.id),opts=A.options(c.id,draft);
   select.replaceChildren(...opts.map(([id,name])=>{
-   const opt=document.createElement('option');opt.value=id;opt.textContent=name;return opt;
+   const opt=document.createElement('option');opt.value=id;opt.textContent=c.id==='face'?displayName(A.portraits.find(p=>p.id===id)):name;return opt;
   }));
   select.value=draft[c.id];select.disabled=opts.length===1;
  }
- for(const b of cast.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.code===A.encode(draft)));
+ for(const b of cast.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.face===draft.face));
  history.replaceState(null,'','#c='+A.encode(draft));
  if(C&&$('share-link'))$('share-link').value=location.href;
 }
@@ -89,11 +92,20 @@ async function init(){
    const select=document.createElement('select');select.id='choice-'+c.id;
    select.onchange=()=>choose({...draft,[c.id]:select.value},c.id);controls.append(label,select);
   }
-  for(const t of A.presets){
-   const b=document.createElement('button');b.type='button';b.className='pick';b.dataset.code=A.encode(t);
-   const canvas=document.createElement('canvas');canvas.setAttribute('role','img');paint(canvas,t,414);
-   const label=document.createElement('span');label.textContent=A.portraits.find(p=>p.id===t.face).label;
-   b.append(canvas,label);b.onclick=()=>choose(t);cast.append(b);
+  // Group the complete approved roster, keeping every identity visible even
+  // when customization is open. No separate hard-coded three-face catalog.
+  const roster=A.portraits.map(face=>({face,t:A.presets.find(p=>p.face===face.id)||A.resolve({...A.defaultLook,face:face.id},'face').traits}));
+  const special=roster.filter(p=>p.face.publicFigure),base=roster.filter(p=>!p.face.publicFigure);
+  $('roster-count').textContent=roster.length+' portraits';
+  for(const [heading,group] of [['Special portraits',special],['Base characters',base]]){
+   if(!group.length)continue;
+   const title=document.createElement('h3');title.className='roster-heading';title.textContent=heading+' · '+group.length;cast.append(title);
+   for(const {face,t} of group){
+    const b=document.createElement('button');b.type='button';b.className='pick';b.dataset.code=A.encode(t);b.dataset.face=face.id;
+    const canvas=document.createElement('canvas');canvas.setAttribute('role','img');paint(canvas,t,414);
+    const label=document.createElement('span');label.textContent=displayName(face);
+    b.append(canvas,label);b.onclick=()=>choose(t);cast.append(b);
+   }
   }
   $('tab-choose').onclick=()=>tab('choose');$('tab-create').onclick=()=>tab('create');
   $('from-seed').onclick=seed;$('seed').onkeydown=e=>{if(e.key==='Enter')seed()};

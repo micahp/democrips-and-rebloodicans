@@ -18,6 +18,17 @@ Release 1 is a **guest prototype**, suitable for PFP creation and local play. Re
 
 ### Release 1: portrait and first job
 
+As a visitor arriving from a social media illustration, I want to see all approved base and special portraits without guessing that there are more below the first row.
+
+```gherkin
+Given I open the illustrated character creator on a phone
+Then I see the nine-portrait roster near the top of the page
+And the roster contains all six base characters and all three special portraits
+When I open Customize or change a trait
+Then the roster stays visible and the currently selected identity remains highlighted
+And each special portrait offers only the illustrated traits available to it
+```
+
 As a visitor arriving from a social media illustration, I want to customize and export a portrait without an account or wallet.
 
 ```gherkin

@@ -22,7 +22,7 @@ function setup(hash='',failAsset='',localStorage=null){
   createElement:tag=>{const el=new Element(tag);if(tag==='canvas')canvasList.push(el);return el;},
   body:new Element('body')
  };
- for(const id of ['controls','cast','notes','myname','meta','choose','create','tab-choose','tab-create','seed','from-seed','shuffle','png','art-status','party','pledge','stats','preview-art','avatar-art'])new Element(id.includes('-art')?'canvas':'div',id);
+ for(const id of ['controls','cast','roster-count','notes','myname','meta','choose','create','tab-choose','tab-create','seed','from-seed','shuffle','png','art-status','party','pledge','stats','preview-art','avatar-art'])new Element(id.includes('-art')?'canvas':'div',id);
  if(localStorage)for(const id of ['save-portrait','play-portrait','export-draft','share-link','copy-link','collection-status','saved-list'])new Element('div',id);
  elements.get('party').value='Independent';
  elements.get('stats').textContent='4 days left / $0 / 1 votes';
@@ -38,7 +38,7 @@ function setup(hash='',failAsset='',localStorage=null){
 test('picker loads 9 choices, exposes dynamic options, preserves game state, and exports the selected portrait',async()=>{
  const h=setup('#c=art1-012');await h.flush();
  const $=id=>h.elements.get(id);
- assert.equal($('cast').children.length,9);assert.equal($('art-status').textContent,'');assert.equal(h.loc.hash,'#c=art1-012');
+ assert.equal($('cast').querySelectorAll('button').length,9);assert.equal($('art-status').textContent,'');assert.equal(h.loc.hash,'#c=art1-012');assert.equal($('roster-count').textContent,'9 portraits');
  $('tab-create').click();assert.equal($('create').hidden,false);
  const set=(id,value)=>{$('choice-'+id).value=value;$('choice-'+id).onchange();};
  set('face','trump');set('clothes','golf-polo');set('headwear','maga');
@@ -56,7 +56,7 @@ test('picker loads 9 choices, exposes dynamic options, preserves game state, and
 });
 test('all gallery buttons select their own illustrated look and legacy links keep original code',async()=>{
  const h=setup();await h.flush();
- for(const b of h.elements.get('cast').children){
+ for(const b of h.elements.get('cast').querySelectorAll('button')){
   b.click();assert.equal(h.loc.hash,'#c='+b.dataset.code);assert.equal(b.attributes['aria-pressed'],'true');
  }
  h.loc.hash='#c=art1-222';h.handlers.hashchange();assert.equal(h.loc.hash,'#c=art1-222');
@@ -80,4 +80,25 @@ test('creator saves the selected art, exports draft, shares and routes to game; 
  $('play-portrait').click();assert.equal(h.loc.target,'game.html#c=art3-057');
  const reload=setup('','',storage);await reload.flush();assert.equal(reload.loc.hash,'#c=art3-057');
  $('saved-list').children[0].children[2].click();assert.deepEqual(C.read(storage),{active:null,codes:[]});
+});
+
+test('all approved base and special characters stay selectable while customizing; selected face remains highlighted',async()=>{
+ const h=setup();await h.flush();const $=id=>h.elements.get(id);
+ const cards=$('cast').querySelectorAll('button');
+ assert.deepEqual(cards.map(b=>b.dataset.face),['close-cut','trump','ye-masked','braids','waves','mustache','brunette','ginger','silver-blonde']);
+ assert.deepEqual($('cast').querySelectorAll('h3').map(el=>el.textContent),['Special portraits · 3','Base characters · 6']);
+ assert.deepEqual(cards.slice(0,3).map(b=>b.children[1].textContent),['Obama','Trump','Kanye (Ye)']);
+ $('tab-create').click();assert.equal($('create').hidden,false);assert.equal($('cast').querySelectorAll('button').length,9);
+ for(const b of cards){
+  b.click();const face=A.decode(h.loc.hash.slice(3)).face;
+  assert.equal(face,b.dataset.face);
+  $('choice-scene').value='desert';$('choice-scene').onchange();
+  assert.equal(b.attributes['aria-pressed'],'true');
+  assert.equal($('choice-face').value,face);
+ }
+ const ye=cards.find(b=>b.dataset.face==='ye-masked');ye.click();
+ assert.equal($('choice-headwear').value,'mask');assert.equal($('choice-headwear').disabled,true);
+ const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+ assert.ok(html.indexOf('id="cast"')<html.indexOf('id="choose"'));
+ assert.ok(html.indexOf('id="cast"')<html.indexOf('id="create"'));
 });

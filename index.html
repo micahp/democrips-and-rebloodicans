@@ -6,23 +6,48 @@
  
 .cast{grid-template-columns:repeat(3,1fr)}.pick canvas,#preview-art{display:block;width:100%;height:auto;aspect-ratio:1}.pick span{display:block;padding:6px 3px}.me .avatar canvas{width:100%;height:100%;display:block}.builder{grid-template-columns:1.2fr 1fr}.builder select{margin:3px 0 12px}#preview-art{border:2px solid}#art-status:empty{display:none}#art-status{color:#9a321d;font-weight:600}.seedrow{grid-template-columns:1fr auto auto}@media(max-width:730px){.builder{grid-template-columns:1fr}.cast{grid-template-columns:repeat(3,1fr)}}
 nav{display:flex;gap:16px;align-items:center;flex-wrap:wrap}nav a,a{color:#223c51;text-underline-offset:3px}.creator{grid-template-columns:minmax(0,1fr) minmax(0,.6fr)}.saved-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.saved-list canvas{width:100%;display:block;aspect-ratio:1}.saved-list button{font-size:13px;padding:6px}.action{background:#223c51;color:white}.share-link{width:100%;padding:9px;border:1px solid;background:transparent;font:inherit;font-size:13px}.status{min-height:1.5em;overflow-wrap:anywhere}.me .avatar{width:84px;height:84px}.saved-list small{overflow-wrap:anywhere}@media(max-width:730px){.creator{grid-template-columns:1fr}.saved-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* Keep the entire nine-portrait roster visible on phone-sized screens. */
+body{padding:18px}
+header{padding:9px 0;gap:6px;line-height:1.2}
+h1{font-size:clamp(30px,5vw,52px);margin:4px 0 8px}
+.creator{margin-top:8px}
+.creator>section:first-child{padding-top:8px}
+.roster-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.roster-title h2{margin:0;font-size:22px}
+#roster-count{font-size:12px;color:#694f3a}
+.cast{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:440px;margin:6px 0 12px}
+.cast .roster-heading{grid-column:1/-1;margin:2px 0 0;font:700 12px/1.2 system-ui;color:#694f3a}
+.cast .pick{min-width:0;padding:2px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;font-size:12px}
+.cast .pick span{padding:3px 1px;line-height:1.2;min-height:20px;overflow-wrap:anywhere}
+.cast .pick:focus-visible{outline:3px solid #223c51;outline-offset:2px}
+.tabs{margin:0 0 10px}
+@media(max-width:730px){
+ body{padding:12px}
+ h1{font-size:30px;line-height:1.05}
+ .creator{margin-top:6px}
+ .cast{max-width:340px;gap:5px;margin:5px 0 10px}
+ .cast .pick span{font-size:12px}
+ .roster-title h2{font-size:20px}
+ .creator>section{padding:8px 0}
+}
 [hidden]{display:none!important}
 </style>
 <header>Democrips &amp; Rebloodicans <nav><a href="index.html" aria-current="page">Create</a><a href="game.html">Play</a></nav></header>
 <h1>Create your character.</h1>
-<p>Choose a portrait, make it yours and take it into the game.</p>
-<main class="creator"><section><h2>Pick a character</h2>
-<p id="art-status" role="status">Loading illustrated portraits…</p><div class="tabs" role="tablist"><button role="tab" id="tab-choose" aria-selected="true" aria-pressed="true">Choose</button><button role="tab" id="tab-create" aria-selected="false" aria-pressed="false">Create</button></div>
+<main class="creator"><section>
+<div class="roster-title"><h2>Pick a character</h2><span id="roster-count" aria-live="polite"></span></div>
+<p id="art-status" role="status">Loading illustrated portraits…</p>
+<div class="cast" id="cast" role="group" aria-label="All available illustrated characters"></div>
+<div class="tabs" role="tablist"><button role="tab" id="tab-choose" aria-selected="true" aria-pressed="true">Choose</button><button role="tab" id="tab-create" aria-selected="false" aria-pressed="false">Customize</button></div>
 <div id="choose" role="tabpanel" aria-labelledby="tab-choose">
-<div class="cast" id="cast"></div>
-<p><small><a href="legacy-character-picker.html">Original procedural prototype</a></small></p>
+<small>Select any portrait above or customize its available traits.</small>
 </div>
 <div id="create" role="tabpanel" aria-labelledby="tab-create" hidden>
 <div class="builder"><div><canvas id="preview-art" role="img" width="414" height="414"></canvas><p class="meta" id="meta"></p></div><div id="controls"></div></div>
 <div class="seedrow"><input id="seed" aria-label="Seed" placeholder="Any word or number"><button id="from-seed">Build from seed</button><button id="shuffle">Shuffle</button></div>
 <p id="notes" aria-live="polite"></p>
 </div>
-<small>Portraits are cosmetic artwork. Your playable citizen is fictional.</small></section>
+<p><small>Portraits are cosmetic artwork. Your playable citizen is fictional.</small></p><small><a href="legacy-character-picker.html">Original procedural prototype</a></small></section>
 <section><h2>Your portrait</h2>
 <div class="me"><span class="avatar" id="avatar"><canvas id="avatar-art" role="img"></canvas></span><span id="myname"></span></div>
 <button id="png" disabled>Download PNG · 1024 px</button>
