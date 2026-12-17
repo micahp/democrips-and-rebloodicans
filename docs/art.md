@@ -6,6 +6,39 @@
 
 This board is the main stylistic reference. New art should match its outline weight, flat cel-shaded color, and trait system. Where other boards or frames disagree with it, this one wins.
 
+## Style era: early 3D Grand Theft Auto
+
+Target the cover and loading-screen art of GTA III, Vice City, San Andreas,
+Liberty City Stories and Chinatown Wars. Not GTA IV, V or VI.
+
+### Is
+- Comic-book illustration: heavy black ink outline that tapers, thin inner
+  lines for eyelids, nose, lips, ears and neck.
+- Flat color fills with hard 2–3 tone shadows that follow real bone
+  structure (cheekbone, jaw, brow, eye sockets). No soft gradients.
+- Slightly exaggerated faces with real proportions; each character reads
+  as a specific person, not a recolored template.
+- Low camera, chin up, eyes lowered; face fills about half the frame.
+- Warm skin with orange shadows; clean, saturated clothing.
+- One strong palette per scene (neon sunset, warm sepia, gritty city),
+  with a nameable background: Capitol, palms and skyline, Texas flag,
+  main street.
+
+### Is not
+- The painted IV/V/VI look: soft gradients, photoreal lighting, fine
+  rendered detail.
+- Geometric avatars built from shapes, single stroke width, symbol
+  features, flat empty backgrounds (our feat/character-traits attempts).
+
+### Reference
+- Main style reference: art/illustrated/ and art/concepts/traits.png.
+- Original work only: no Rockstar art, logos or the GTA wordmark font.
+
+### Open questions for the trait system
+- art/illustrated/ bakes each outfit into the portrait, so nothing swaps
+  as a layer yet. Decide whether traits are separate layers drawn in this
+  style, or whole portraits per variant.
+- Real likenesses need a rights review before minting.
 ## Early references
 the art direction is based on gta vice city/ Chinatown Wars era gta graphics
 
