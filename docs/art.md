@@ -13,11 +13,13 @@ the art direction is based on gta vice city/ Chinatown Wars era gta graphics
 
 ![Approved interview benchmark](../art/editorial/interview.png)
 
-The mask hides the face. The jacket, orange net, drink and desk still identify the moment. Earlier attempts added jewelry, sunglasses and a generic studio. Those substitutions erased the joke. Preserve the evidence of the scene.
+The thick dark lines. this is a distinct style people can remember and identify with doing crime lol. so it's just natural to use for a project like this. 
 
 For editorial work, keep the original crop, gesture, cast and objects. Draw a variable heavy outer contour, fewer interior lines and angular shadow masses. Use two or three values per material. Reserve saturation for the detail that makes the picture recognizable. Leave dramatic lighting in the room where it happened. Compare the [five pairs](editorial.md) at phone size.
 
-## Earlier explorations
+For general artwork, consider everything above and these images below.
+
+## Cheat sheets and Trait sheets and Style guide
 
 | Ensemble and tone | First trait study |
 |---|---|
