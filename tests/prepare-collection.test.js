@@ -19,3 +19,18 @@ test('prepares actual PNG and canonical metadata with immutable hashes; refuses 
   assert.throws(()=>B.prepare([{...a,properties:{...a.properties,catalog_revision:'other'}}]),/revision/);
  }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });
+test('pinned batch verification matches exact image and metadata bytes; rejects substitutions',async()=>{
+ const V=require('../tools/verify-pinned');
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'dr-pin-')),out=path.join(tmp,'batch');
+ try{
+  B.writeBatch([C.metadata('art1-000',png())],out);
+  const [e]=V.readBatch(out),imageUri='ipfs://bafyFixture/image.png',metadataUri='ipfs://bafyFixture/metadata.json';
+  const bindings=[{code:e.code,imageUri,metadataUri}];
+  const image=fs.readFileSync(path.join(out,e.image)),meta=Buffer.from(JSON.stringify(V.finalMetadata(e,imageUri),null,2)+'\n');
+  const result=await V.verifyPinned(out,bindings,async uri=>uri===imageUri?image:meta);
+  assert.equal(result.entries[0].image_sha256,e.image_sha256);
+  await assert.rejects(V.verifyPinned(out,bindings,async uri=>uri===imageUri?Buffer.from('wrong'):meta),/image hash mismatch/);
+  await assert.rejects(V.verifyPinned(out,bindings,async uri=>uri===imageUri?image:Buffer.from('{}')),/metadata bytes mismatch/);
+  await assert.rejects(V.verifyPinned(out,[{...bindings[0],metadataUri:'https://example.com/x'}],async()=>meta),/IPFS binding/);
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
+});

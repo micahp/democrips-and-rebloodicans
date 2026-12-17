@@ -70,7 +70,7 @@ As an artist or operator, I want a repeatable batch preparation workflow before 
    ```
 
 3. Review the image files, metadata and manifest. Paths are relative; images and metadata carry SHA-256 hashes. Duplicate code/image or a different catalog revision is rejected. The batch rejects obvious malformed PNG headers/trailers and noncanonical dimensions, but does not establish that arbitrary imported bytes depict the declared traits. Review composites visually or render them from trusted masters in the production pipeline.
-4. Before publishing, replace relative image references with immutable uploaded URIs, verify downloads against the image hashes, then hash the finalized metadata. The current stage is offline and has no contract deployment, storage pinning or chain transaction.
+4. Before publishing, replace relative image references with immutable uploaded URIs, verify downloads against the image hashes, then hash the finalized metadata. The operator workflow now verifies pinned bytes and supports explicitly deploying a testnet-only contract; no live deployment or storage pinning has occurred. See [testnet pilot instructions](testnet-pilot.md).
 
 ```gherkin
 Given an edition prepared from rights-cleared artwork and a deployed testnet contract
@@ -103,3 +103,7 @@ Use a small invited group and real phones. Measure creator exports and repeat ga
 ## Verification status
 
 The original procedural and illustrated model/controller tests and the new collection, guest-game and batch tests run under Node. A full browser and device test with the actual web assets is still required. Browser storage is local to an origin. Shareable links work when the same code is hosted on a reachable static site. These steps are not a production deployment.
+
+## Release 2 implementation checkpoint
+
+The persistent account is implemented with SQLite and tested across two HTTP sessions and a server restart. The testnet-only ERC-721 contract is tested on a local EVM, including mint and transfer. Neither the public account service nor an actual Base Sepolia contract is deployed. Live testnet receipt, actual pinned art, browser/wallet device checks and a public HTTPS pilot remain acceptance gates. No approved atlas or character code changed.
