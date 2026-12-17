@@ -1,6 +1,10 @@
 # Illustrator handoff
 
-## Start with this frame
+## Start Here
+the art direction is based on gta vice city/ Chinatown Wars era gta graphics
+
+
+## Example frame
 
 ![Approved interview benchmark](../art/editorial/interview.png)
 
