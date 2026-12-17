@@ -1,3 +1,5 @@
+> **Current default:** [Illustrated art1 picker](illustrated-picker.md). This document describes the archived procedural v1/v2 prototype only.
+
 # Character kit
 
 Reusable portrait traits in the GTA Vice City / Chinatown Wars direction from [docs/art.md](art.md), measured against the interview benchmark, the code that assembles them, and twelve base characters. In the prototype, players pick a base character or build their own. Later, the same code can feed minting. Nothing here touches the vote math.
@@ -104,3 +106,4 @@ Nothing has moved to `art/portraits/`. The three flattened placeholders are stil
 - [js/picker.js](../js/picker.js): the Choose and Create screen.
 
 Both libraries work as plain scripts in the browser (`DR.kit`, `DR.characters`) and as Node modules.
+
