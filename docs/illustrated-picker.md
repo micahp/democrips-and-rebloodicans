@@ -8,13 +8,13 @@ The concept board in art/concepts/traits.png is the visual target. The default p
 
 ## Catalog
 
-Nine portrait identities, three foreground variants each (plus a fourth MAGA-suit variant for the three suit identities), eight independent backgrounds: 240 distinct rendered looks.
+Nine portrait identities, three foreground variants each (plus three MAGA-cap variants for the three suit identities, one per outfit), eight independent backgrounds: 288 distinct rendered looks.
 
-| Identity | Variant A | Variant B | Variant C | Variant D |
+| Identity | Variant A | Variant B | Variant C | Variants D–F |
 | --- | --- | --- | --- | --- |
-| Obama | Navy suit | Track jacket | Gray hoodie | Navy suit + red MAGA cap |
-| Braids | Navy suit | Track jacket | Gray hoodie | Navy suit + red MAGA cap |
-| Wavy hair | Navy suit | Track jacket | Gray hoodie | Navy suit + red MAGA cap |
+| Obama | Navy suit | Track jacket | Gray hoodie | Each outfit + red MAGA cap |
+| Braids | Navy suit | Track jacket | Gray hoodie | Each outfit + red MAGA cap |
+| Wavy hair | Navy suit | Track jacket | Gray hoodie | Each outfit + red MAGA cap |
 | Mustache | Red flannel | Canvas jacket | Flannel + red MAGA cap |
 | Brunette | Denim shirt | Cream blazer | Denim + red MAGA cap |
 | Trump | Navy suit / red tie | Black golf polo | Suit + red MAGA cap |
@@ -35,9 +35,9 @@ The interview portrait references the submitted editorial frame in art/editorial
 
 ## Asset delivery and QA
 
-- Atlases: characters.webp, characters2.webp and characters3.webp are 1254×1254 transparent 3×3 character sheets; characters4.webp holds the three new MAGA-suit cells in row 0. backgrounds.webp and backgrounds2.webp are 1254×1254 two-by-two backgrounds. The renderer crops a two-pixel inset around each cell to avoid dividers.
+- Atlases: characters.webp, characters2.webp and characters3.webp are 1254×1254 transparent 3×3 character sheets; characters4.webp holds the nine cap cells for the suit identities (row 0: suit + cap, row 1: track jacket + cap, row 2: hoodie with hood down + cap). backgrounds.webp and backgrounds2.webp are 1254×1254 two-by-two backgrounds. The renderer crops a two-pixel inset around each cell to avoid dividers.
 - The native portrait cell is 418 px (414 px after inset). The 1024 px PNG download is an upscale, not native high-resolution illustration. These assets prove the POC direction; final art needs high-resolution masters and compatible individual layers.
 - All new art is AI-generated draft illustration based on the user-supplied concept board, preceding assets and approved interview reference. These are review assets; public figure likeness, marks and source-art rights require review before commercial release or minting. No rarity or NFT launch approval is implied.
-- QA: all 240 variant/background combinations rendered successfully with the same drawImage rectangles used by the picker, yielding distinct opaque 1024×1024 PNGs (the 24 new cap combinations included, inspected in square and circular crops at phone size). The presets were inspected in square and circular crops. Automated model and simulated DOM/controller tests cover code compatibility, constrained headwear/outfit changes, gallery selection, download arguments and failed image loads. An actual browser session still needs manual verification.
+- QA: all 288 variant/background combinations rendered successfully with the same drawImage rectangles used by the picker, yielding distinct opaque 1024×1024 PNGs (the 72 cap combinations included, inspected in square and circular crops at phone size). The presets were inspected in square and circular crops. Automated model and simulated DOM/controller tests cover code compatibility, constrained headwear/outfit changes, gallery selection, download arguments and failed image loads. An actual browser session still needs manual verification.
 
 Run the existing local HTML demo via a static HTTP server, then open index.html. Run npm test for the model and controller tests. The procedural prototype remains behind legacy-character-picker.html.

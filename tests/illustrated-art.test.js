@@ -1,24 +1,27 @@
 const test=require('node:test'),assert=require('node:assert/strict'),A=require('../js/illustrated-art.js');
-test('240 available looks are distinct versioned codes and bounded atlas cells',()=>{
+test('288 available looks are distinct versioned codes and bounded atlas cells',()=>{
  const codes=new Set();
- const combinations=A.allLooks();assert.equal(combinations.length,240);
+ const combinations=A.allLooks();assert.equal(combinations.length,288);
  for(const t of combinations){
   assert.ok(A.valid(t));const code=A.encode(t);codes.add(code);assert.deepEqual(A.decode(code),t);
   const [bg,fg]=A.plans(t);assert.ok(bg.asset.startsWith('backgrounds'));assert.ok(fg.asset.startsWith('characters'));
   for(const {asset,rect:[x,y,w,h]} of [bg,fg]){assert.ok(A.assets[asset]);assert.ok(x>=0&&y>=0&&x+w<=1254&&y+h<=1254);}
  }
- assert.equal(codes.size,240);assert.equal(A.portraits.length,9);
+ assert.equal(codes.size,288);assert.equal(A.portraits.length,9);
 });
-test('three new MAGA suit cells live in characters4 with art3 codes; every prior code is unchanged',()=>{
+test('nine new MAGA cells live in characters4 with art3 codes; every prior code is unchanged',()=>{
  const atlasCol={ 'close-cut':0,'braids':1,'waves':2 };
  for(const [id,col] of Object.entries(atlasCol)){
-  const p=A.portraits.find(p=>p.id===id),look=p.looks[3];
-  assert.equal(look.headwear,'maga');assert.equal(look.asset,'characters4');assert.equal(look.col,col);
-  const t={face:id,clothes:'suit',headwear:'maga',scene:'capitol'};
-  assert.ok(A.valid(t));
-  assert.deepEqual(A.plans(t)[1],{asset:'characters4',rect:[col*418+2,2,414,414]});
-  const code=A.encode(t);assert.equal(code,'art3-'+A.portraits.findIndex(p=>p.id===id)+'30');
-  assert.deepEqual(A.decode(code),t);
+  const p=A.portraits.find(p=>p.id===id),f=A.portraits.findIndex(p=>p.id===id);
+  for(const [o,row] of [[3,0],[4,1],[5,2]]){
+   const look=p.looks[o];
+   assert.equal(look.headwear,'maga');assert.equal(look.asset,'characters4');assert.equal(look.col,col);assert.equal(look.row,row);
+   const t={face:id,clothes:look.clothes,headwear:'maga',scene:'capitol'};
+   assert.ok(A.valid(t));
+   assert.deepEqual(A.plans(t)[1],{asset:'characters4',rect:[col*418+2,row*418+2,414,414]});
+   const code=A.encode(t);assert.equal(code,'art3-'+f+o+'0');
+   assert.deepEqual(A.decode(code),t);
+  }
  }
  // Prior codes keep their original cells.
  assert.deepEqual(A.plans({face:'close-cut',clothes:'suit',headwear:'none',scene:'capitol'})[1],{asset:'characters',rect:[2,2,414,414]});
@@ -44,18 +47,29 @@ test('background changes preserve foreground exactly',()=>{
 });
 test('MAGA cap has eight independent portrait identities and is selectable; incompatible outfits resolve explicitly',()=>{
  const caps=A.allLooks().filter(t=>t.headwear==='maga');
- assert.equal(new Set(caps.map(t=>t.face)).size,8);assert.equal(caps.length,64);
- for(const face of ['mustache','brunette','trump','ginger','silver-blonde','close-cut','braids','waves']){
+ assert.equal(new Set(caps.map(t=>t.face)).size,8);assert.equal(caps.length,112);
+ for(const face of ['mustache','brunette','trump','ginger','silver-blonde']){
   const p=A.portraits.find(p=>p.id===face),capClothes=p.looks.find(l=>l.headwear==='maga').clothes;
   const bare=p.looks.find(l=>l.clothes!==capClothes&&l.headwear==='none');
   const t={face,clothes:bare.clothes,scene:'capitol',headwear:'none'};
   assert.ok(A.options('headwear',t).some(([v])=>v==='maga'));
   const cap=A.resolve({...t,headwear:'maga'},'headwear');
-  assert.equal(cap.traits.headwear,'maga');assert.ok(A.valid(cap.traits));assert.equal(cap.traits.clothes,p.looks.find(l=>l.headwear==='maga').clothes);
-  // Faces whose cap look matches the bare outfit need no correction note; the others do.
-  if(cap.traits.clothes!==bare.clothes)assert.ok(cap.notes.length);
+  assert.equal(cap.traits.headwear,'maga');assert.ok(A.valid(cap.traits));assert.equal(cap.traits.clothes,capClothes);
+  assert.ok(cap.notes.length);
   const next=A.resolve({...cap.traits,clothes:bare.clothes},'clothes');
   assert.ok(A.valid(next.traits));assert.equal(next.traits.headwear,'none');
+ }
+ // The three suit identities now wear the cap on every outfit: no correction, outfit preserved.
+ for(const face of ['close-cut','braids','waves']){
+  const p=A.portraits.find(p=>p.id===face);
+  for(const outfit of ['suit','track','hoodie']){
+   const t={face,clothes:outfit,scene:'capitol',headwear:'none'};
+   const cap=A.resolve({...t,headwear:'maga'},'headwear');
+   assert.equal(cap.traits.headwear,'maga');assert.equal(cap.traits.clothes,outfit);assert.ok(A.valid(cap.traits));
+   assert.equal(cap.notes.length,0);
+   const back=A.resolve({...cap.traits,headwear:'none'},'headwear');
+   assert.equal(back.traits.clothes,outfit);assert.equal(back.traits.headwear,'none');
+  }
  }
 });
 test('Ye has interview look on broadcast background and three compatible masked variants',()=>{
