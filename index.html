@@ -2,32 +2,40 @@
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Texas • Democrips &amp; Rebloodicans</title>
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:980px;background:#faf4e6;color:#211e1b;font:17px/1.4 system-ui}header,section{border-top:3px solid;padding:14px 0}header{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1px}h1,h2,p{margin:0 0 12px}h1{font:900 clamp(42px,7vw,80px)/1 Georgia;letter-spacing:-.05em}h2{font:700 26px Georgia}.row,main{display:grid;gap:12px}.row{grid-template-columns:repeat(3,1fr)}main{grid-template-columns:1.15fr 1fr;gap:28px;margin-top:20px}button,select{cursor:pointer;background:transparent;color:inherit;font:inherit;font-weight:650;padding:11px;border:2px solid;width:100%;border-radius:0;margin:4px 0}button:hover:enabled,button[aria-pressed=true]{background:#22201e;color:white}button:disabled{opacity:.5;cursor:default}img{width:100%;display:block;aspect-ratio:1}.face{padding:3px;font-size:14px}.face[aria-pressed=true]{outline:3px solid #ac3726}label{display:block;margin-top:10px;font-size:15px}.stats{background:#223c51;color:white;padding:16px;font-weight:bold;margin-bottom:10px}#result{font:700 23px Georgia;margin:14px 0}small{color:#694f3a}#log{padding-left:24px;font-size:15px}@media(max-width:730px){main{grid-template-columns:1fr;gap:6px}body{padding:16px}.row{gap:6px}}
+*{box-sizing:border-box}body{margin:0 auto;padding:22px;max-width:980px;background:#faf4e6;color:#211e1b;font:17px/1.4 system-ui}header,section{border-top:3px solid;padding:14px 0}header{display:flex;justify-content:space-between;flex-wrap:wrap;font-weight:800;text-transform:uppercase;font-size:13px;letter-spacing:1px}h1,h2,p{margin:0 0 12px}h1{font:900 clamp(42px,7vw,80px)/1 Georgia;letter-spacing:-.05em}h2{font:700 26px Georgia}.row,main{display:grid;gap:12px}.row{grid-template-columns:repeat(3,1fr)}main{grid-template-columns:1.15fr 1fr;gap:28px;margin-top:20px}button,select{cursor:pointer;background:transparent;color:inherit;font:inherit;font-weight:650;padding:11px;border:2px solid;width:100%;border-radius:0;margin:4px 0}button:hover:enabled,button[aria-pressed=true]{background:#22201e;color:white}button:disabled{opacity:.5;cursor:default}img{width:100%;display:block;aspect-ratio:1}.face{padding:3px;font-size:14px}.face[aria-pressed=true]{outline:3px solid #ac3726}label{display:block;margin-top:10px;font-size:15px}.stats{background:#223c51;color:white;padding:16px;font-weight:bold;margin-bottom:10px}#result{font:700 23px Georgia;margin:14px 0}small{color:#694f3a}#log{padding-left:24px;font-size:15px}.tabs{display:flex;gap:6px;margin-bottom:10px}.tabs button{margin:0}.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cast svg,.face svg{width:100%;height:auto;display:block}.pick{padding:3px;font-size:13px;margin:0;line-height:1.2}.pick[aria-pressed=true]{outline:3px solid #ac3726;background:transparent;color:inherit}.pick:hover:enabled{background:#e9dfc8;color:inherit}.pick small{display:block;font-weight:500;color:#694f3a;font-size:11px}details{margin:10px 0;font-size:15px}summary{cursor:pointer;font-weight:650}.builder{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}#preview svg{width:100%;height:auto;display:block;border:2px solid}.ctl{display:grid;grid-template-columns:5.6em 34px 1fr 34px;align-items:center;gap:4px;font-size:13px;margin:2px 0}.ctl button{padding:4px 0;margin:0;border-width:2px}.ctl output{font-weight:650;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.seedrow{display:grid;grid-template-columns:1fr auto auto;gap:6px;margin-top:8px}.seedrow input{font:inherit;padding:9px;border:2px solid;background:transparent;min-width:0}.seedrow button{margin:0;width:auto}#notes{min-height:1.4em;font-size:14px;color:#694f3a;font-style:italic;margin:6px 0}.meta{font-size:13px;color:#694f3a;overflow-wrap:anywhere}.me{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:700}.me .avatar{width:48px;height:48px;border-radius:50%;overflow:hidden;border:2px solid;flex:none}.me .avatar svg,.me .avatar img{width:100%;height:100%;display:block}@media(max-width:730px){.cast{grid-template-columns:repeat(3,1fr)}.builder{grid-template-columns:1fr}}@media(max-width:730px){main{grid-template-columns:1fr;gap:6px}body{padding:16px}.row{gap:6px}}
+ 
+.cast{grid-template-columns:repeat(3,1fr)}.pick canvas,#preview-art{display:block;width:100%;height:auto;aspect-ratio:1}.pick span{display:block;padding:6px 3px}.me .avatar canvas{width:100%;height:100%;display:block}.builder{grid-template-columns:1.2fr 1fr}.builder select{margin:3px 0 12px}#preview-art{border:2px solid}#art-status:empty{display:none}#art-status{color:#9a321d;font-weight:600}.seedrow{grid-template-columns:1fr auto auto}@media(max-width:730px){.builder{grid-template-columns:1fr}.cast{grid-template-columns:repeat(3,1fr)}}
 </style>
 <header>Democrips &amp; Rebloodicans <span>Texas / local demo</span></header>
 <h1>Run for governor.</h1>
 <p>Four days. A rival with six votes. Can you get seven?</p>
-<main><section><h2>Pick a face</h2>
-<div class="row">
-<button class="face" aria-pressed="true"><img src="art/placeholders/denim.png" alt="Denim shirt with vote button">Denim</button>
-<button class="face" aria-pressed="false"><img src="art/placeholders/pinstripes.png" alt="Pinstripes and chain">Pinstripes</button>
-<button class="face" aria-pressed="false"><img src="art/placeholders/flannel.png" alt="Red MAGA cap and flannel">Flannel</button>
+<main><section><h2>Pick a character</h2>
+<p id="art-status" role="status">Loading illustrated portraits…</p><div class="tabs" role="tablist"><button role="tab" id="tab-choose" aria-selected="true" aria-pressed="true">Choose</button><button role="tab" id="tab-create" aria-selected="false" aria-pressed="false">Create</button></div>
+<div id="choose" role="tabpanel" aria-labelledby="tab-choose">
+<div class="cast" id="cast"></div>
+<p><small><a href="legacy-character-picker.html">Original procedural prototype</a></small></p>
+</div>
+<div id="create" role="tabpanel" aria-labelledby="tab-create" hidden>
+<div class="builder"><div><canvas id="preview-art" role="img" width="414" height="414"></canvas><p class="meta" id="meta"></p><button id="png" disabled>Download PNG · 1024 px</button></div><div id="controls"></div></div>
+<div class="seedrow"><input id="seed" aria-label="Seed" placeholder="Any word or number"><button id="from-seed">Build from seed</button><button id="shuffle">Shuffle</button></div>
+<p id="notes" aria-live="polite"></p>
 </div>
 <label>Affiliation<select id="party"><option>Independent</option><option>Democrips</option><option>Rebloodicans</option></select></label>
 <label>First pledge<select id="pledge"><option>Raise the minimum wage</option><option>Cut business taxes</option><option>Publish every donation</option></select></label>
-<small>Any face can run on any platform. Identity never changes the vote math.</small></section>
+<small>Portraits are cosmetic artwork. Your playable candidate is fictional; appearance never changes affiliation, eligibility, or vote math.</small></section>
 <section><h2>Work the campaign</h2>
-<div aria-live="polite"><div id="stats" class="stats"></div><div id="result"></div></div>
+<div class="me"><span class="avatar" id="avatar"><canvas id="avatar-art" role="img"></canvas></span><span id="myname"></span></div><div aria-live="polite"><div id="stats" class="stats"></div><div id="result"></div></div>
 <button id="walk">Knock on doors · +1 vote</button>
 <button id="shift">Work a shift · +$100</button>
 <button id="deal">Take a donation · +$200, −1 vote (need 2)</button>
 <button id="ad">Run a radio ad · −$100, +4 votes</button>
 <ol id="log"></ol><button id="reset">Start over</button><small>One action per day. Your ballot is the first vote. A tie triggers a runoff outside this demo. Reloading clears the race.</small>
 </section></main>
+<script>if (/^#c=v[12]-/.test(location.hash)) location.replace('legacy-character-picker.html'+location.hash);</script>
+<script src="js/illustrated-art.js"></script>
+<script src="js/illustrated-picker.js"></script>
 <script>
 const el=id=>document.getElementById(id);
-const faces=[...document.querySelectorAll('.face')];
-faces.forEach(face=>face.onclick=()=>faces.forEach(f=>f.setAttribute('aria-pressed',f===face)));
 const moves={walk:[0,1],shift:[100,0],deal:[200,-1],ad:[-100,4]};
 let days,cash,votes;
 function render(){
@@ -48,3 +56,4 @@ for(const [key,[money,support]] of Object.entries(moves)){
 function reset(){days=4;cash=0;votes=1;el('log').replaceChildren();render()}
 el('reset').onclick=reset;reset();
 </script></html>
+

@@ -1,0 +1,1268 @@
+{
+  "version": 2,
+  "canvas": {
+    "viewBox": 1024,
+    "exportPx": 2048,
+    "eyeLine": "42%"
+  },
+  "slots": [
+    "background",
+    "headBack",
+    "hairBack",
+    "neck",
+    "clothing",
+    "head",
+    "face",
+    "facialHair",
+    "mask",
+    "collar",
+    "jewelry",
+    "earrings",
+    "hairFront",
+    "eyewear",
+    "headwear",
+    "signal"
+  ],
+  "reference": "v2-1251000010010010001",
+  "categories": [
+    {
+      "id": "background",
+      "label": "Scene",
+      "optional": false,
+      "traits": [
+        {
+          "id": "water-tower",
+          "label": "Water tower",
+          "tier": "common",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/water-tower.svg"
+        },
+        {
+          "id": "port-cranes",
+          "label": "Port cranes",
+          "tier": "common",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/port-cranes.svg"
+        },
+        {
+          "id": "courthouse",
+          "label": "Courthouse",
+          "tier": "uncommon",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/courthouse.svg"
+        },
+        {
+          "id": "capitol-dome",
+          "label": "Capitol dome",
+          "tier": "uncommon",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/capitol-dome.svg"
+        },
+        {
+          "id": "the-block",
+          "label": "The block",
+          "tier": "common",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/the-block.svg"
+        },
+        {
+          "id": "ranch",
+          "label": "Ranch",
+          "tier": "uncommon",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/ranch.svg"
+        },
+        {
+          "id": "gulf-palms",
+          "label": "Gulf palms",
+          "tier": "rare",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/gulf-palms.svg"
+        },
+        {
+          "id": "broadcast",
+          "label": "Broadcast streaks",
+          "tier": "epic",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/broadcast.svg"
+        },
+        {
+          "id": "flat-sand",
+          "label": "Flat sand",
+          "tier": "common",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/flat-sand.svg"
+        },
+        {
+          "id": "flat-slate",
+          "label": "Flat slate",
+          "tier": "common",
+          "slots": [
+            "background"
+          ],
+          "file": "art/traits/background/flat-slate.svg"
+        }
+      ]
+    },
+    {
+      "id": "skin",
+      "label": "Skin",
+      "optional": false,
+      "traits": [
+        {
+          "id": "porcelain",
+          "label": "Porcelain",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Porcelain",
+            "base": "#efc39b",
+            "shade": "#b87b58",
+            "light": "#fbe0c2",
+            "deep": "#8f5a40",
+            "lip": "#c47466",
+            "ink": "#5c2a25"
+          }
+        },
+        {
+          "id": "peach",
+          "label": "Peach",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Peach",
+            "base": "#dea06f",
+            "shade": "#9e5d3b",
+            "light": "#f1c294",
+            "deep": "#74412a",
+            "lip": "#b05d50",
+            "ink": "#4f2218"
+          }
+        },
+        {
+          "id": "olive",
+          "label": "Olive",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Olive",
+            "base": "#c08757",
+            "shade": "#7c4b2c",
+            "light": "#d9a978",
+            "deep": "#5e3820",
+            "lip": "#9b5a46",
+            "ink": "#3f2013"
+          }
+        },
+        {
+          "id": "bronze",
+          "label": "Bronze",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Bronze",
+            "base": "#a2683f",
+            "shade": "#603720",
+            "light": "#be8657",
+            "deep": "#472815",
+            "lip": "#7f4433",
+            "ink": "#2f160c"
+          }
+        },
+        {
+          "id": "umber",
+          "label": "Umber",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Umber",
+            "base": "#7d4c2e",
+            "shade": "#442615",
+            "light": "#946139",
+            "deep": "#321b0e",
+            "lip": "#5f3022",
+            "ink": "#200f07"
+          }
+        },
+        {
+          "id": "ebony",
+          "label": "Ebony",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Ebony",
+            "base": "#5e3822",
+            "shade": "#311b0e",
+            "light": "#76492d",
+            "deep": "#22120a",
+            "lip": "#47241a",
+            "ink": "#170a04"
+          }
+        }
+      ]
+    },
+    {
+      "id": "head",
+      "label": "Face shape",
+      "optional": false,
+      "traits": [
+        {
+          "id": "square",
+          "label": "Square jaw",
+          "tier": "common",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/square.svg"
+        },
+        {
+          "id": "oval",
+          "label": "Oval",
+          "tier": "common",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/oval.svg"
+        },
+        {
+          "id": "round",
+          "label": "Round",
+          "tier": "common",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/round.svg"
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/long.svg"
+        },
+        {
+          "id": "heart",
+          "label": "Heart",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/heart.svg"
+        },
+        {
+          "id": "angular",
+          "label": "High cheekbones",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/angular.svg"
+        },
+        {
+          "id": "broad",
+          "label": "Broad",
+          "tier": "uncommon",
+          "slots": [
+            "neck",
+            "head"
+          ],
+          "file": "art/traits/head/broad.svg"
+        }
+      ]
+    },
+    {
+      "id": "age",
+      "label": "Age",
+      "optional": false,
+      "traits": [
+        {
+          "id": "young",
+          "label": "Young",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "seasoned",
+          "label": "Seasoned",
+          "tier": "common",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/age/seasoned.svg"
+        },
+        {
+          "id": "weathered",
+          "label": "Weathered",
+          "tier": "uncommon",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/age/weathered.svg"
+        }
+      ]
+    },
+    {
+      "id": "eyes",
+      "label": "Eyes",
+      "optional": false,
+      "traits": [
+        {
+          "id": "almond",
+          "label": "Almond",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "hooded",
+          "label": "Hooded",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "round",
+          "label": "Round",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "narrow",
+          "label": "Narrow",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "deep-set",
+          "label": "Deep-set",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "downturned",
+          "label": "Downturned",
+          "tier": "uncommon",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "brows",
+      "label": "Brows",
+      "optional": false,
+      "traits": [
+        {
+          "id": "straight",
+          "label": "Straight",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "arched",
+          "label": "Arched",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "thick",
+          "label": "Thick",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "thin",
+          "label": "Thin",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "angled",
+          "label": "Angled",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "heavy",
+          "label": "Low and heavy",
+          "tier": "uncommon",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "nose",
+      "label": "Nose",
+      "optional": false,
+      "traits": [
+        {
+          "id": "straight",
+          "label": "Straight",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "broad",
+          "label": "Broad",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "aquiline",
+          "label": "Aquiline",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "button",
+          "label": "Button",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "long",
+          "label": "Long",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "wide",
+          "label": "Wide bridge",
+          "tier": "common",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "mouth",
+      "label": "Mouth",
+      "optional": false,
+      "traits": [
+        {
+          "id": "even",
+          "label": "Even",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "full",
+          "label": "Full",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "thin",
+          "label": "Thin",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "wide",
+          "label": "Wide",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "small",
+          "label": "Small",
+          "tier": "uncommon",
+          "slots": []
+        },
+        {
+          "id": "downturned",
+          "label": "Downturned",
+          "tier": "uncommon",
+          "slots": []
+        }
+      ]
+    },
+    {
+      "id": "clothing",
+      "label": "Clothing",
+      "optional": false,
+      "traits": [
+        {
+          "id": "plain-tee",
+          "label": "Plain tee",
+          "tier": "common",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/plain-tee.svg"
+        },
+        {
+          "id": "denim",
+          "label": "Denim shirt",
+          "tier": "common",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/denim.svg"
+        },
+        {
+          "id": "flannel",
+          "label": "Flannel",
+          "tier": "common",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/flannel.svg"
+        },
+        {
+          "id": "work-shirt",
+          "label": "Work shirt",
+          "tier": "common",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/work-shirt.svg"
+        },
+        {
+          "id": "pinstripes",
+          "label": "Pinstripe suit",
+          "tier": "rare",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/pinstripes.svg"
+        },
+        {
+          "id": "navy-suit",
+          "label": "Navy suit and tie",
+          "tier": "uncommon",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/navy-suit.svg"
+        },
+        {
+          "id": "hoodie",
+          "label": "Hoodie",
+          "tier": "common",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/hoodie.svg"
+        },
+        {
+          "id": "track-jacket",
+          "label": "Track jacket",
+          "tier": "uncommon",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/track-jacket.svg"
+        },
+        {
+          "id": "blazer",
+          "label": "Camel blazer",
+          "tier": "uncommon",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/blazer.svg"
+        },
+        {
+          "id": "racing-jacket",
+          "label": "Racing jacket",
+          "tier": "epic",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/racing-jacket.svg"
+        },
+        {
+          "id": "western-jacket",
+          "label": "Western jacket",
+          "tier": "rare",
+          "slots": [
+            "clothing",
+            "collar"
+          ],
+          "file": "art/traits/clothing/western-jacket.svg"
+        }
+      ]
+    },
+    {
+      "id": "mask",
+      "label": "Mask",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "No mask",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "ski-mask",
+          "label": "Ski mask",
+          "tier": "epic",
+          "slots": [
+            "mask"
+          ],
+          "forces": {
+            "hair": "none",
+            "facialHair": "none",
+            "earrings": "none"
+          },
+          "file": "art/traits/mask/ski-mask.svg"
+        },
+        {
+          "id": "balaclava",
+          "label": "Balaclava",
+          "tier": "rare",
+          "slots": [
+            "mask"
+          ],
+          "forces": {
+            "hair": "none",
+            "facialHair": "none",
+            "earrings": "none"
+          },
+          "file": "art/traits/mask/balaclava.svg"
+        },
+        {
+          "id": "bandana-mask",
+          "label": "Bandana mask",
+          "tier": "rare",
+          "slots": [
+            "mask"
+          ],
+          "forces": {
+            "facialHair": "none"
+          },
+          "file": "art/traits/mask/bandana-mask.svg"
+        }
+      ]
+    },
+    {
+      "id": "headwear",
+      "label": "Headwear",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "None",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "red-cap",
+          "label": "Red MAGA cap",
+          "tier": "uncommon",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/red-cap.svg"
+        },
+        {
+          "id": "union-cap",
+          "label": "Union cap",
+          "tier": "uncommon",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/union-cap.svg"
+        },
+        {
+          "id": "black-cap",
+          "label": "Black cap",
+          "tier": "common",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/black-cap.svg"
+        },
+        {
+          "id": "cowboy-hat",
+          "label": "Cowboy hat",
+          "tier": "rare",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/cowboy-hat.svg"
+        },
+        {
+          "id": "fedora",
+          "label": "Fedora",
+          "tier": "rare",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/fedora.svg"
+        },
+        {
+          "id": "beanie",
+          "label": "Rust beanie",
+          "tier": "common",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/beanie.svg"
+        },
+        {
+          "id": "bandana-navy",
+          "label": "Navy bandana",
+          "tier": "uncommon",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/bandana-navy.svg"
+        },
+        {
+          "id": "bandana-crimson",
+          "label": "Crimson bandana",
+          "tier": "uncommon",
+          "slots": [
+            "headwear"
+          ],
+          "file": "art/traits/headwear/bandana-crimson.svg"
+        },
+        {
+          "id": "hood-up",
+          "label": "Hood up",
+          "tier": "uncommon",
+          "slots": [
+            "headBack",
+            "headwear"
+          ],
+          "requires": {
+            "clothing": [
+              "hoodie",
+              "racing-jacket"
+            ]
+          },
+          "forces": {
+            "earrings": "none"
+          },
+          "file": "art/traits/headwear/hood-up.svg"
+        }
+      ]
+    },
+    {
+      "id": "hair",
+      "label": "Hair",
+      "optional": false,
+      "traits": [
+        {
+          "id": "none",
+          "label": "Bald",
+          "tier": "common",
+          "slots": [
+            "hairFront"
+          ],
+          "file": "art/traits/hair/none.svg"
+        },
+        {
+          "id": "buzz",
+          "label": "Buzz cut",
+          "tier": "common",
+          "slots": [
+            "hairFront"
+          ],
+          "file": "art/traits/hair/buzz.svg"
+        },
+        {
+          "id": "slick-back",
+          "label": "Slick back",
+          "tier": "common",
+          "slots": [
+            "hairFront"
+          ],
+          "file": "art/traits/hair/slick-back.svg"
+        },
+        {
+          "id": "cornrows",
+          "label": "Cornrows",
+          "tier": "uncommon",
+          "slots": [
+            "hairBack",
+            "hairFront"
+          ],
+          "file": "art/traits/hair/cornrows.svg"
+        },
+        {
+          "id": "long",
+          "label": "Long hair",
+          "tier": "common",
+          "slots": [
+            "hairBack",
+            "hairFront"
+          ],
+          "file": "art/traits/hair/long.svg"
+        },
+        {
+          "id": "locs",
+          "label": "Locs",
+          "tier": "uncommon",
+          "slots": [
+            "hairBack",
+            "hairFront"
+          ],
+          "file": "art/traits/hair/locs.svg"
+        },
+        {
+          "id": "bun",
+          "label": "Bun",
+          "tier": "uncommon",
+          "slots": [
+            "hairBack",
+            "hairFront"
+          ],
+          "file": "art/traits/hair/bun.svg"
+        },
+        {
+          "id": "curly-top",
+          "label": "Curly top",
+          "tier": "common",
+          "slots": [
+            "hairFront"
+          ],
+          "file": "art/traits/hair/curly-top.svg"
+        },
+        {
+          "id": "afro",
+          "label": "Afro",
+          "tier": "rare",
+          "slots": [
+            "hairBack",
+            "hairFront"
+          ],
+          "file": "art/traits/hair/afro.svg"
+        },
+        {
+          "id": "receding",
+          "label": "Receding",
+          "tier": "uncommon",
+          "slots": [
+            "hairFront"
+          ],
+          "file": "art/traits/hair/receding.svg"
+        }
+      ]
+    },
+    {
+      "id": "hairColor",
+      "label": "Hair color",
+      "optional": false,
+      "traits": [
+        {
+          "id": "black",
+          "label": "Black",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Black",
+            "base": "#2a2224",
+            "shade": "#120d0e",
+            "light": "#5b5163"
+          }
+        },
+        {
+          "id": "brown",
+          "label": "Brown",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Brown",
+            "base": "#563521",
+            "shade": "#311c10",
+            "light": "#7c5236"
+          }
+        },
+        {
+          "id": "auburn",
+          "label": "Auburn",
+          "tier": "uncommon",
+          "slots": [],
+          "palette": {
+            "label": "Auburn",
+            "base": "#86401f",
+            "shade": "#55230e",
+            "light": "#b05e33"
+          }
+        },
+        {
+          "id": "blond",
+          "label": "Blond",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Blond",
+            "base": "#c99c55",
+            "shade": "#8f6934",
+            "light": "#e6c683"
+          }
+        },
+        {
+          "id": "gray",
+          "label": "Gray",
+          "tier": "common",
+          "slots": [],
+          "palette": {
+            "label": "Gray",
+            "base": "#958f87",
+            "shade": "#625d57",
+            "light": "#c3bdb3"
+          }
+        },
+        {
+          "id": "white",
+          "label": "White",
+          "tier": "uncommon",
+          "slots": [],
+          "palette": {
+            "label": "White",
+            "base": "#d8d1c4",
+            "shade": "#9f978a",
+            "light": "#f3eee4"
+          }
+        }
+      ]
+    },
+    {
+      "id": "expression",
+      "label": "Expression",
+      "optional": false,
+      "traits": [
+        {
+          "id": "steady",
+          "label": "Steady",
+          "tier": "common",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/expression/steady.svg"
+        },
+        {
+          "id": "stern",
+          "label": "Stern",
+          "tier": "common",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/expression/stern.svg"
+        },
+        {
+          "id": "smug",
+          "label": "Smug",
+          "tier": "uncommon",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/expression/smug.svg"
+        },
+        {
+          "id": "tired",
+          "label": "Tired",
+          "tier": "uncommon",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/expression/tired.svg"
+        },
+        {
+          "id": "intense",
+          "label": "Intense",
+          "tier": "rare",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/expression/intense.svg"
+        },
+        {
+          "id": "grin",
+          "label": "Grin",
+          "tier": "rare",
+          "slots": [
+            "face"
+          ],
+          "file": "art/traits/expression/grin.svg"
+        }
+      ]
+    },
+    {
+      "id": "facialHair",
+      "label": "Facial hair",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "Clean shaven",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "stubble",
+          "label": "Stubble",
+          "tier": "common",
+          "slots": [
+            "facialHair"
+          ],
+          "file": "art/traits/facialHair/stubble.svg"
+        },
+        {
+          "id": "mustache",
+          "label": "Mustache",
+          "tier": "common",
+          "slots": [
+            "facialHair"
+          ],
+          "file": "art/traits/facialHair/mustache.svg"
+        },
+        {
+          "id": "goatee",
+          "label": "Goatee",
+          "tier": "uncommon",
+          "slots": [
+            "facialHair"
+          ],
+          "file": "art/traits/facialHair/goatee.svg"
+        },
+        {
+          "id": "full-beard",
+          "label": "Full beard",
+          "tier": "uncommon",
+          "slots": [
+            "facialHair"
+          ],
+          "file": "art/traits/facialHair/full-beard.svg"
+        }
+      ]
+    },
+    {
+      "id": "jewelry",
+      "label": "Neck",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "None",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "gold-chain",
+          "label": "Gold chain",
+          "tier": "rare",
+          "slots": [
+            "jewelry"
+          ],
+          "excludes": {
+            "clothing": [
+              "navy-suit"
+            ]
+          },
+          "file": "art/traits/jewelry/gold-chain.svg"
+        },
+        {
+          "id": "pearls",
+          "label": "Pearls",
+          "tier": "uncommon",
+          "slots": [
+            "jewelry"
+          ],
+          "file": "art/traits/jewelry/pearls.svg"
+        },
+        {
+          "id": "cross",
+          "label": "Cross pendant",
+          "tier": "uncommon",
+          "slots": [
+            "jewelry"
+          ],
+          "file": "art/traits/jewelry/cross.svg"
+        },
+        {
+          "id": "bolo",
+          "label": "Bolo tie",
+          "tier": "rare",
+          "slots": [
+            "jewelry"
+          ],
+          "requires": {
+            "clothing": [
+              "denim",
+              "flannel",
+              "work-shirt",
+              "western-jacket"
+            ]
+          },
+          "file": "art/traits/jewelry/bolo.svg"
+        }
+      ]
+    },
+    {
+      "id": "earrings",
+      "label": "Earrings",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "None",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "studs",
+          "label": "Diamond studs",
+          "tier": "uncommon",
+          "slots": [
+            "earrings"
+          ],
+          "file": "art/traits/earrings/studs.svg"
+        },
+        {
+          "id": "hoops",
+          "label": "Gold hoops",
+          "tier": "uncommon",
+          "slots": [
+            "earrings"
+          ],
+          "file": "art/traits/earrings/hoops.svg"
+        }
+      ]
+    },
+    {
+      "id": "eyewear",
+      "label": "Eyewear",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "None",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "aviators",
+          "label": "Aviators",
+          "tier": "rare",
+          "slots": [
+            "eyewear"
+          ],
+          "file": "art/traits/eyewear/aviators.svg"
+        },
+        {
+          "id": "square-shades",
+          "label": "Square shades",
+          "tier": "uncommon",
+          "slots": [
+            "eyewear"
+          ],
+          "file": "art/traits/eyewear/square-shades.svg"
+        },
+        {
+          "id": "readers",
+          "label": "Gold readers",
+          "tier": "common",
+          "slots": [
+            "eyewear"
+          ],
+          "file": "art/traits/eyewear/readers.svg"
+        },
+        {
+          "id": "rose-tints",
+          "label": "Rose tints",
+          "tier": "rare",
+          "slots": [
+            "eyewear"
+          ],
+          "file": "art/traits/eyewear/rose-tints.svg"
+        }
+      ]
+    },
+    {
+      "id": "signal",
+      "label": "Pin",
+      "optional": true,
+      "traits": [
+        {
+          "id": "none",
+          "label": "None",
+          "tier": "common",
+          "slots": []
+        },
+        {
+          "id": "vote-pin",
+          "label": "Vote pin",
+          "tier": "common",
+          "slots": [
+            "signal"
+          ],
+          "file": "art/traits/signal/vote-pin.svg"
+        },
+        {
+          "id": "flag-pin",
+          "label": "Flag pin",
+          "tier": "common",
+          "slots": [
+            "signal"
+          ],
+          "file": "art/traits/signal/flag-pin.svg"
+        },
+        {
+          "id": "campaign-button",
+          "label": "Campaign button",
+          "tier": "uncommon",
+          "slots": [
+            "signal"
+          ],
+          "file": "art/traits/signal/campaign-button.svg"
+        },
+        {
+          "id": "union-pin",
+          "label": "Union pin",
+          "tier": "uncommon",
+          "slots": [
+            "signal"
+          ],
+          "file": "art/traits/signal/union-pin.svg"
+        },
+        {
+          "id": "raised-fist",
+          "label": "Raised fist button",
+          "tier": "rare",
+          "slots": [
+            "signal"
+          ],
+          "file": "art/traits/signal/raised-fist.svg"
+        }
+      ]
+    }
+  ]
+}
