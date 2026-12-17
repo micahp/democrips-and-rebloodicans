@@ -1,12 +1,43 @@
-# Illustrated PFP picker — art1
+# Illustrated PFP picker — art2
 
-The concept board in art/concepts/traits.png is the visual target. Unlike the earlier procedural prototype, the default picker renders imported, high-detail cel-shaded illustrated assets.
+The concept board in art/concepts/traits.png is the visual target. The default picker assembles imported high-detail, cel-shaded illustration assets into downloadable PFPs rather than drawing procedural avatar faces.
 
-- 3 face identities × 3 illustrated outfit variants × 4 independent backgrounds = 36 valid looks.
-- The foreground is intentionally a preillustrated face/outfit variant with transparent alpha. It is not a separately swappable face, neck, hair and garment layer. This is a baseline to prove desirability before asking artists for modular masters.
-- Both atlases use fixed square tile coordinates; the renderer crops cell edges to remove dividers. The source atlas cell is 418 px; PNG download is upscaled to 1024 px, not native 1024-xl artwork.
-- AI-generated draft art based on the user-supplied concept board. These are review assets, not cleared commercial mint assets; public-figure likeness and artwork rights require review before minting.
-- Face/outfit/background choices are cosmetic and independent of the campaign. No rarity or minting promise is made. Codes art1-XYZ reproduce the exact asset indices. Existing v1/v2 links route to the archived procedural picker.
-- Expand the catalog by importing real artwork and revising the catalog/atlas format with a new version when necessary. Do not use a new procedural face generator to add more art. Next phase needs higher-resolution original layered artwork, cropped and aligned headwear and accessories, collision testing, and review of likenesses.
+![Current gallery](../art/illustrated/expanded-preview.jpg)
 
-Run the existing local HTML demo via a static HTTP server; the main index opens the illustrated picker. Run node --test tests/*.test.js for model tests. The old art generator is kept on the legacy page.
+[All 27 foreground variants](../art/illustrated/variants-preview.jpg)
+
+## Catalog
+
+Nine portrait identities, three foreground variants each, eight independent backgrounds: 216 distinct rendered looks.
+
+| Identity | Variant A | Variant B | Variant C |
+| --- | --- | --- | --- |
+| Obama | Navy suit | Track jacket | Gray hoodie |
+| Braids | Navy suit | Track jacket | Gray hoodie |
+| Wavy hair | Navy suit | Track jacket | Gray hoodie |
+| Mustache | Red flannel | Canvas jacket | Flannel + red MAGA cap |
+| Brunette | Denim shirt | Cream blazer | Denim + red MAGA cap |
+| Trump | Navy suit / red tie | Black golf polo | Suit + red MAGA cap |
+| Ginger | Olive work shirt | Charcoal hoodie | Work shirt + red MAGA cap |
+| Silver blonde | Navy blazer | Rose sweater | Sweater + red MAGA cap |
+| Ye / interview | Masked racing jacket and orange net | Masked black hoodie | Masked black bomber |
+
+Backgrounds: Capitol, palm sunset, city overpass, desert sunset, broadcast studio, small-town main street, courthouse, Texas flag.
+
+The interview portrait references the submitted editorial frame in art/editorial/interview.png, with its black full-face mask, racing jacket, orange net and broadcast background. The draft uses original styling without reproducing the jacket or broadcast logos.
+
+## Picker behavior and compatibility
+
+- Choose has a curated gallery of one starting look per identity. Create allows portrait, outfit, headwear and background selection, a seed or shuffle, and PNG export.
+- The foreground is a preillustrated face/outfit/headwear variant with transparent alpha. It is not yet a fully independently swappable face, neck, hair, garment and hat layer. Five identities offer an actual MAGA cap variant. Selecting a cap with an unsupported outfit switches to the compatible illustrated outfit and reports the correction. Changing to an incompatible outfit removes the cap. Other portraits do not offer nonexistent cap assets. The Ye portrait is intentionally masked in all three variants.
+- The code provides a validated catalog, asset manifest, versioned indices and deterministic selection. All existing art1 codes still reproduce the exact same art/background cell as before. New combinations use art2 codes. Plain seeds now use the expanded catalog; enter art1:YOUR-SEED to reproduce the previous 36-look seed mapping. Existing v1/v2 procedural links still redirect to the legacy picker.
+- Portraits and accessories are cosmetics. Public figures are collectible illustrations rather than playable real-world identities; a candidate is fictional and appearance never changes their affiliation or vote math.
+
+## Asset delivery and QA
+
+- Atlases: characters.webp, characters2.webp and characters3.webp are 1254×1254 transparent 3×3 character sheets; backgrounds.webp and backgrounds2.webp are 1254×1254 two-by-two backgrounds. The renderer crops a two-pixel inset around each cell to avoid dividers.
+- The native portrait cell is 418 px (414 px after inset). The 1024 px PNG download is an upscale, not native high-resolution illustration. These assets prove the POC direction; final art needs high-resolution masters and compatible individual layers.
+- All new art is AI-generated draft illustration based on the user-supplied concept board, preceding assets and approved interview reference. These are review assets; public figure likeness, marks and source-art rights require review before commercial release or minting. No rarity or NFT launch approval is implied.
+- QA: all 216 variant/background combinations rendered successfully with the same Canvas drawImage rectangles used by the picker, yielding distinct opaque 1024×1024 PNGs. The presets were inspected in square and circular crops. Automated model and simulated DOM/controller tests cover code compatibility, constrained headwear/outfit changes, gallery selection, download arguments and failed image loads. An actual browser session still needs manual verification.
+
+Run the existing local HTML demo via a static HTTP server, then open index.html. Run npm test for the model and controller tests. The procedural prototype remains behind legacy-character-picker.html.
