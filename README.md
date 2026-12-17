@@ -12,7 +12,7 @@ An illustrated political satire project inspired by Kendrick Lamar’s **Hood Po
 
 ## Start here
 
-Download or clone this repository and open [index.html](index.html) locally. Pick a character or build your own, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same. `npm test` runs the checks.
+Download or clone this repository, then serve it with a static HTTP server (the [picker docs](docs/illustrated-picker.md) call for a static HTTP server). For example, `python -m http.server 8000` from the repository folder, then open http://localhost:8000/index.html. Pick a character or build your own, choose your politics and play through one fictional Texas election. Try the same sequence with a different face. The result should stay the same. `npm test` runs the checks.
 
 ![Nine illustrated portraits from the current PFP picker](art/illustrated/expanded-preview.jpg)
 
