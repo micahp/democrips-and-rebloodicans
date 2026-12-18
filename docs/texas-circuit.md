@@ -1,22 +1,24 @@
-# The Texas Circuit
+# Bayou City • Houston, 2002
 
-Open [road.html](../road.html) in a browser or serve it with npm start. This isolated solo prototype stores progress in localStorage. It has no wallet, payments, account write or election dependency. The server-backed election remains on texas.html.
+Run `npm start` and open [road.html](../road.html). Everyone starts with Alief selected, even after the community opens more routes. Tap Alief to zoom in. Gray areas are closed. The illustrated geography compresses southwest Houston. West Oaks is a nearby destination. The wheel marks Funplex on Beechnut. A Screw tape plays in the story at the barbershop. [UH dates DJ Screw’s death to November 16, 2000](https://exhibits.lib.uh.edu/s/brothers-in-rhyme/page/dj-screw).
 
-![State map](images/texas-circuit.png)
+![Houston](images/texas-circuit.png)
 ![Alief](images/texas-alief.png)
 
-The design uses real Texas names alongside local nicknames. All players open in Alief, Houston. At 3 respect choose Austin or Dallas. At 8 respect open the remaining city. The nine jobs offer a $60 tradeoff for two extra respect. Buying a business requires completing its local job. It accrues once per full 24 hours up to seven days, and six energy refreshes at UTC midnight. Travel is free. The schematics compress geography for readability. The public build uses original synthesized audio. No recorded commercial game sounds are included.
+## First session
 
-## What to measure
+Take $155 at Cut Day and $175 at Funplex. Buy the skate rental for $180. That leaves $150, two respect and four energy to explore High Star, West Oaks, Alief Park and Little Saigon. Each first visit to a different local job that day includes $35. Giving back trades $60 for two extra respect. Six respect adds $20 per subsequent job. Six energy and first visits refresh at UTC midnight. Businesses pay per full 24 hours with seven days of storage.
 
-Can a new player choose a route and buy a business without help? Can they explain their tradeoff? Compare the two routes and ask what brought them back the next day. Current repeatable jobs can be farmed, and higher payouts may make some options obsolete. Test this before adding more territory.
+Jobs, businesses and respect stay on this device. Old business IDs persist. Old individual travel permissions expire. A static copy works for Alief only. Shared routes require the account server. No payment, wallet, election or live partner is required.
 
-Potential shared layer: pool optional contributions toward a neighborhood event. Solo jobs should always pay even if no one else contributes. Local saves are editable and must never be imported as trusted rewards. A shared release needs server-side purchases, income timestamps and energy reconciliation with the existing shift system.
+## Shared travel pilot
 
-## Map art direction
+GET /api/routes reads public progress. POST /api/routes records one permanent pledge per signed-in account, independent of the local save. Refresh the Houston tab to see other pledges. Three accounts open Third Ward, six East End, nine Austin, twelve Dallas. These cumulative thresholds are for testing. Accounts are easy to create. This does not establish unique humans. No pledge buys political influence. Local restarts cannot erase shared progress.
 
-Use the full-color Texas atlas in art/illustrated/texas-atlas.webp. Each city needs a distinct silhouette, bold black freeway hierarchy, irregular white parcels, saturated green open space and blue water. Preserve Houston’s loop, bayou and docks, Austin’s winding river, and Dallas’s floodplain and lake. Keep mission icons independent and verify their positions at 320 and 393 CSS pixels. Avoid tiled rectangular grids, beige highways and generic circular badges. This is stylized game geography, not street navigation. Font licenses are in texas-font-licenses.txt.
+## Daily loop review
 
-## Houston expansion
+[Contemporary Mafia Wars coverage](https://www.engadget.com/2009-05-05-iphone-it-in-mafia-wars.html) describes immediate job payouts, leveling into new work and accumulating property income. We have immediate rewards and ownership. Our six jobs can be spent in seconds. The tip perk runs out of progression and repeated jobs are interchangeable. Before expanding the map, test a second-day Funplex booking with a choice of upfront payment or a share of attendance. Measure return and job variety against the current six jobs. Avoid gating a solo story behind crew activity.
 
-[Map builder handoff](houston-map.md) · [Location inventory](houston-locations.csv)
+Test with five first-time players. Aim for four to buy a property unaided and explain how Third Ward opens. If they miss it, fix the opening before adding another layer. A future local election could choose which public event gets a bonus. No officeholder should be able to halt solo jobs or veto travel. The existing state pilot remains separate.
+
+[Map builder handoff](houston-map.md) · [Location inventory](houston-locations.csv) · [Fonts](texas-font-licenses.txt)

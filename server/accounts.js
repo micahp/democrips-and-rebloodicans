@@ -12,6 +12,7 @@ function openAccounts(file,clock=Date.now,timing={}){
  const db=new DatabaseSync(file);
  db.exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;
  CREATE TABLE IF NOT EXISTS accounts(id TEXT PRIMARY KEY,recovery_hash TEXT NOT NULL UNIQUE,name TEXT NOT NULL,party TEXT NOT NULL,portrait TEXT NOT NULL,cash INTEGER NOT NULL CHECK(cash>=0),energy INTEGER NOT NULL CHECK(energy BETWEEN 0 AND 3),day TEXT NOT NULL);
+ CREATE TABLE IF NOT EXISTS route_crew(account_id TEXT PRIMARY KEY REFERENCES accounts(id));
  CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY,account_id TEXT NOT NULL REFERENCES accounts(id),expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS jobs(account_id TEXT NOT NULL REFERENCES accounts(id),request_id TEXT NOT NULL,created_at INTEGER NOT NULL,reward INTEGER NOT NULL,PRIMARY KEY(account_id,request_id));`);
  // Existing citizens predate the pilot and remain eligible. New citizens receive a server timestamp.
@@ -65,6 +66,18 @@ function openAccounts(file,clock=Date.now,timing={}){
  }
  function logout(token){if(validSecret(token))stmt('DELETE FROM sessions WHERE hash=?').run(hash(token))}
  const elective=(method,token,arg)=>transaction(()=>election[method](accountId(token),arg));
- return {register,login,get,setPortrait,work,logout,election:token=>elective('view',token),file:(token,project)=>elective('file',token,project),vote:(token,candidate)=>elective('vote',token,candidate),fund:(token,project)=>elective('fund',token,project),close:()=>db.close()};
+ // A pledge is permanent across sessions. Never trust local cash or respect.
+ function routes(token,join=false){
+  return transaction(()=>{
+   let id;
+   try{id=accountId(token)}catch(e){if(join||e.status!==401)throw e}
+   if(join)stmt('INSERT OR IGNORE INTO route_crew(account_id) VALUES(?)').run(id);
+   const count=stmt('SELECT count(*) AS n FROM route_crew').get().n;
+   const goals=[3,6,9,12];
+   return {count,goals,stage:goals.filter(n=>count>=n).length,signedIn:!!id,
+    joined:!!id&&!!stmt('SELECT 1 FROM route_crew WHERE account_id=?').get(id)};
+  });
+ }
+ return {routes,register,login,get,setPortrait,work,logout,election:token=>elective('view',token),file:(token,project)=>elective('file',token,project),vote:(token,candidate)=>elective('vote',token,candidate),fund:(token,project)=>elective('fund',token,project),close:()=>db.close()};
 }
 module.exports={openAccounts,SESSION_MS};

@@ -1,5 +1,7 @@
 # Bayou City • Houston world design and builder handoff
 
+The current build covers the six stops in [Texas Circuit](texas-circuit.md). Other locations and acceptance scenarios below remain proposals.
+
 Design proposal for the Texas Circuit, based on main at 316b5c4. Build A first. B and C are space reservations and ideas. These are gameplay areas across Greater Houston, not official boundaries. The map is north-up. All business names, plots, player actions and event outcomes are fictional. Real references guide recognition.
 
 ## What should be unmistakable?
@@ -68,13 +70,13 @@ Open on a fictional barbershop on Bellaire near Dairy Ashford. Give the player a
 
 The current road.html uses numeric town and spot indices for saved ownership and completed jobs. Keep Houston at town 0 and Alief, Third Ward and East End at slots 0, 1 and 2. Do not reorder that array to match the route. Append new slots, or migrate to stable IDs with a tested compatibility map. The CSV contains existing keys. Separate pins from job definitions. A location can be visible without being a business. Use normalized positions per zoom view after art is approved. Do not reuse metro percentages on the inset.
 
-Keep the existing 3/8 respect travel gates and six energy until tested. A single give-back action can reach 3 respect. Do not lock players into a long tutorial. Keep the Houston story available when they return. Use original licensed sound in the published build. Leave accounts, election balances and minting untouched.
+The Alief opening in [Texas Circuit](texas-circuit.md) supersedes earlier route rules. Every player starts in Alief. Only shared crew milestones open districts or cities. Six local energy resets daily.
 
 ## Acceptance and stop conditions
 
 - Submit a label-free southwest plate and a labeled version before expanding B. Ask five people familiar with Alief to point out the stadium, Beltway crossing and Bellaire market strip without prompts about exact location. Target four of five recognizing at least two anchors. If it fails, fix silhouettes and relative position before adding labels or districts.
 - Given a new solo save, when the player opens Houston, they can start Cut Day in Alief, visit High Star, take either market route and finish the kiosk story on the first energy bar. Record the exact action count, payouts and energy used.
-- Given a legacy save with all three Houston businesses, opening and exiting the inset preserves business identities, timestamps, energy, sound setting and Austin/Dallas unlocks. Test after reload.
+- Given a legacy save with all three Houston businesses, opening and exiting the inset preserves business identities, timestamps, energy, sound preferences while discarding individual travel permissions. Test after reload.
 - Capture the actual playable build at both phone widths, with labels on and off. Confirm no collisions, no dead targets, and no unearned purchases. Keep the city overview and Houston inset distinct. Do not ship a concept render as runtime evidence.
 
 ## Reference shelf
@@ -86,3 +88,4 @@ Keep the existing 3/8 respect travel gates and six energy until tested. A single
 [First Colony](https://sugarlandecodev.com/project/first-colony-mall) · [Imperial district](https://www.sugarlandtx.gov/DocumentCenter/View/42086/Imperial-Historic-District-Strategic-Vision-Report) · [Freedom Tree](https://www.missouricitytx.gov/569/Freedom-Tree-Park) · [Fifth Ward](https://www.visithoustontexas.com/travel-planning/trip-ideas/cultural-districts/fifth-ward/) · [Third Ward](https://www.houstonfirst.com/news/18m-emancipation-park-project-begins) · [HISD](https://schoolchoice.houstonisd.org/contact-us)
 
 [Machine-readable location inventory](houston-locations.csv)
+

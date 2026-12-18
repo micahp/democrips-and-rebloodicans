@@ -34,11 +34,13 @@ function createServer({dbFile,origin,clock=Date.now,root=ROOT,electionTiming={}}
   try{
    const url=new URL(req.url,origin),p=url.pathname;
    if(p.startsWith('/api/')){
+    if(req.method==='GET'&&p==='/api/routes')return respond(res,200,accounts.routes(cookie(req)));
     if(req.method==='GET'&&p==='/api/profile')return respond(res,200,accounts.get(cookie(req)));
     if(req.method==='GET'&&p==='/api/texas')return respond(res,200,accounts.election(cookie(req)));
     if(req.method!=='POST')throw fail(404,'Unknown endpoint');
     if(req.headers.origin!==origin)throw fail(403,'Origin mismatch');
     const data=await json(req);
+    if(p==='/api/routes')return respond(res,200,accounts.routes(cookie(req),true));
     if(p==='/api/register'){limit(req,'register');const r=accounts.register(data);return respond(res,201,{profile:r.profile,recovery:r.recovery},r.token)}
     if(p==='/api/login'){limit(req,'login');const r=accounts.login(data.recovery);return respond(res,200,{profile:r.profile},r.token)}
     if(p==='/api/logout'){accounts.logout(cookie(req));return respond(res,200,{ok:true},'')}
