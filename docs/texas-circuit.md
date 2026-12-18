@@ -22,3 +22,21 @@ GET /api/routes reads public progress. POST /api/routes records one permanent pl
 Test with five first-time players. Aim for four to buy a property unaided and explain how Third Ward opens. If they miss it, fix the opening before adding another layer. A future local election could choose which public event gets a bonus. No officeholder should be able to halt solo jobs or veto travel. The existing state pilot remains separate.
 
 [Map builder handoff](houston-map.md) · [Location inventory](houston-locations.csv) · [Fonts](texas-font-licenses.txt)
+
+## Alief street guide and opening cover
+
+![Cover](images/alief-cover.png)
+![Street guide](images/alief-guide.png)
+
+The opening cover appears on the first visit per tab. Tap Enter Houston to dismiss it, or Cover in the footer to replay. The fictional barber offers an Alief Mix ’02 cassette, tying the illustration to Cut Day. See [illustrator handoff](art.md) and [editorial benchmark](editorial.md).
+
+The job view keeps icons offset from landmarks. Open street guide removes the icons. Use the lettered rows and numbered columns or tap a listing to select a job. The grid indexes the building, not the offset icon. The playable six supersede the earlier proposed phase order.
+
+This is compressed north-up game geography. Street order and adjacency are the targets. The stadium complex is a composite. The gateway, ball diamonds and wheel cutaway are recognition cues. Housing blocks, street widths and driveways are invented. The barbershop is fictional. Period accuracy of individual buildings and recognition by residents remain unverified.
+
+- A1 places West Oaks [southwest of Westheimer and Highway 6](https://westwind.hoatx.org/resources.html).
+- B2 groups the school campuses around [Crump Stadium on High Star](https://grhsband.square.site/uploads/b/21a179c0-2a4b-11ee-b22d-d17d10ee7930/2024%20Football%20FAQs-compressed.pdf#page=3).
+- C2 to C4 follows Bellaire east from Dairy Ashford past [Alief Park at 11903 Bellaire](https://houstontx.gov/citysec/backup/2009/111709.pdf#page=175) toward the [market at Boone](https://www.tdlr.texas.gov/TABS/Projects/EABPRJB8825099) before Beltway 8.
+- D2 marks the [indoor amusement center at 13700 Beechnut](https://www.houstonchronicle.com/news/houston-texas/article/funplex-alief-closed-20813836.php). The exterior wheel is a map shorthand for an indoor attraction.
+
+Business naming proposal only. Keep Houston streets and neighborhood names. Invent commercial tenants, signs, and political donors. Try The Last Spin for the rink, West Endings for the mall, and Tape Fade for the barber. Test whether returning residents can still identify the physical inspirations before changing any player-facing names.
