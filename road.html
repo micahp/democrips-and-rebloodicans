@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas • The Loop</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141b1b;color:#f9f1d7;font:15px/1.35 Arial,sans-serif}main{max-width:620px;margin:auto;background:#202824;min-height:100vh}header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}header,section,footer{padding:14px 16px}header{border-bottom:3px solid #111}small,button,.cap{font:bold 11px Arial;letter-spacing:1px;text-transform:uppercase}h1,h2,p{margin:0}h1,h2{font:bold 30px/.98 Georgia;letter-spacing:-1px}h1{font-size:25px}header small{color:#f5bc68}button{cursor:pointer;color:inherit;background:transparent;border:1px solid #788479;padding:10px;min-height:40px}button:disabled{opacity:.55;cursor:default}button:focus-visible{outline:3px solid orange}button[aria-pressed=true],.go{background:#ffc665;color:#1a231f;border-color:#ffc665}nav{background:#151d1a;padding:8px 14px}nav button{flex:1;padding:8px 3px}#map{position:relative;overflow:hidden;background:#93bcc0}canvas{width:100%;display:block}#pins button{position:absolute;transform:translate(-50%,-50%);border:2px solid #191f1e;border-radius:50%;background:#f7e9c3;color:#151b1b;font:bold 17px Georgia;letter-spacing:0;min-height:0;width:36px;height:36px;padding:0;box-shadow:0 2px 0 #111}#pins .chosen{background:#ffbe56;outline:3px solid #fff9df}#pins .locked{background:#747d78;color:#fff}#pins span{display:block;position:absolute;top:110%;left:50%;transform:translateX(-50%);font:bold 12px Arial;padding:3px 5px;background:#16201e;color:white;white-space:nowrap;text-transform:none}#pins .chosen span{color:#ffce72}.stats{background:#131b18;padding:11px 16px;font:bold 15px Arial;font-variant-numeric:tabular-nums}.stats b{color:#8eda9b}.stats span:last-child{color:#ffd37e}section{border-top:1px solid #536055}section small{color:#f4c578}h2{margin:7px 0 9px}p{color:#dde2d6;margin:6px 0}.go{width:100%;margin-top:10px;font-size:13px;padding:14px}.muted,footer{color:#b0c0b6;font-size:13px}#feedback{color:#ffcf80;margin:0 16px}#feedback:not(:empty){padding:10px 0}footer{border-top:1px solid #536055}footer button{font-size:10px}#business:empty{display:none}#sound{font-size:10px}#route{font-size:13px}.place{margin:12px 0 0}.place button{flex:0 0 auto}#help{font-size:13px;color:#dbcba3}
+</style>
+<main><header><div><small>Democrips &amp; Rebloodicans</small><h1>The Texas Circuit</h1></div><button id="sound">Sound on</button></header>
+<nav><button id="state">Texas</button><button id="streets">City streets</button><button id="ledger">Businesses</button></nav>
+<div id="map"><canvas width="1080" height="900"></canvas><div id="pins"></div></div>
+<div class="row stats"><b id="cash"></b><span id="rep"></span><span id="energy"></span></div>
+<p id="feedback" role="status"></p><section id="info"></section><section id="business"></section>
+<footer><span>Solo playtest · Saved on this device</span><button id="restart">Restart</button></footer></main>
+<script>
+const $=id=>document.getElementById(id),key='dr.texas.circuit.v1',clips={};
+const towns=[
+ {name:'Bayou City',real:'Houston',x:450,y:274,spots:[
+ ['Alief','Cut Day','Run the chair at a Bellaire Blvd barbershop. Take cash now or earn a favor by covering a neighbor’s cut.',120,1,'Barbershop'],
+ ['Third Ward','The Block Party','Book a local artist for a benefit show. Take the door money or donate your cut to the crew.',95,2,'Record shop'],
+ ['East End','Port Call','Move a rush order through the warehouse. Pay the crew a bonus to build your name.',155,1,'Freight depot']]},
+ {name:'Violet Crown',real:'Austin',x:334,y:249,spots:[
+ ['East Side','Sound Check','Manage the door for an up-and-coming band. Share the take with the opening act for extra respect.',165,2,'Music venue'],
+ ['Capitol','On the Record','Cover a tense budget hearing. Release your notes to neighborhood papers to build trust.',130,3,'Newsroom'],
+ ['South Congress','First Thursday','Organize a night market. Waive a vendor’s fee to gain a new connection.',185,1,'Print shop']]},
+ {name:'Triple D',real:'Dallas',x:399,y:130,spots:[
+ ['Oak Cliff','Sunday Cruise','Host a custom car show. Give a new club its first spot on the program.',185,2,'Garage'],
+ ['Deep Ellum','After Hours','Promote a late show. Split your proceeds with the house band for extra respect.',160,3,'Jazz club'],
+ ['Downtown','The Deal','Negotiate a storefront lease. Pass savings on to a first-time owner to build your reputation.',215,1,'Brokerage']]}];
+const fresh=()=>({cash:0,rep:0,energy:6,day:new Date().toISOString().slice(0,10),city:0,open:[0],owned:{},seen:[],sound:true});
+let s=fresh(),mode='state',focus=0,spot=0,ctx;
+try{s=JSON.parse(localStorage.getItem(key))||s}catch{}
+function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{$('feedback').textContent='Storage unavailable. This session will reset when closed.'}}
+function day(){let d=new Date().toISOString().slice(0,10);if(d>s.day){s.day=d;s.energy=6;save()}}
+function cue(k){
+ if(!s.sound)return;
+ if(clips[k]){const a=new Audio(clips[k]);a.volume=.55;a.play().catch(()=>{});return}
+ try{ctx=ctx||new AudioContext();ctx.resume();const t=ctx.currentTime;
+ const notes=k==='camera'?[[0,176,92,.16]]:[[0,115,65,.13],[.085,330,440,.18]];
+ for(const [offset,f,end,d] of notes){let o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,t+offset);o.frequency.exponentialRampToValueAtTime(end,t+offset+d);g.gain.setValueAtTime(.001,t+offset);g.gain.exponentialRampToValueAtTime(.26,t+offset+.009);g.gain.exponentialRampToValueAtTime(.001,t+offset+d);o.connect(g).connect(ctx.destination);o.start(t+offset);o.stop(t+offset+d+.01)}}catch{}
+}
+function show(m){mode=m;focus=s.city;spot=0;$('feedback').textContent='';cue('camera');draw()}
+const c=document.querySelector('canvas').getContext('2d');c.scale(2,2);
+function path(d,color,w=1,fill=false){let p=new Path2D(d);c.lineWidth=w;c.strokeStyle=c.fillStyle=color;if(fill)c.fill(p);else c.stroke(p)}
+function label(str,x,y,size=12,angle=0,color='#394735'){c.save();c.translate(x,y);c.rotate(angle);c.fillStyle=color;c.font='bold '+size+'px Georgia';c.textAlign='center';c.fillText(str,0,0);c.restore()}
+function road(d,w=6){path(d,'#2a302c',w+2.1);path(d,'#faf2d4',w);if(w>6)path(d,'#d5a353',1)}
+function blocks(x,y,w,h,a,step=12){c.save();c.translate(x,y);c.rotate(a);c.fillStyle=['#b9b4a6','#b2b3a1','#c6bda6','#bdb69d'][Math.abs(Math.round(x+y))%4];c.fillRect(-w/2,-h/2,w,h);c.beginPath();c.rect(-w/2,-h/2,w,h);c.clip();for(let i=-w/2;i<w/2;i+=step)path('M'+i+' '+(-h/2)+'v'+h,'#484942',1.5);for(let j=-h/2;j<h/2;j+=step*1.4)path('M'+(-w/2)+' '+j+'h'+w,'#444942',1.5);c.restore()}
+function atlas(){
+ c.fillStyle='#93bdc0';c.fillRect(0,0,540,450);
+ const border='M9 199L137 199 137 17 248 17 248 79 272 87 289 85 307 94 328 91 351 101 363 97 376 104 394 98 420 104 445 97 465 106 492 105 494 169 507 205 503 227 511 249 499 282 477 288 467 301 447 311 431 318 421 327 402 336 380 349 363 373 357 401 365 436 326 425 309 410 286 398 268 365 257 340 235 311 212 298 195 298 171 319 145 303 128 276 107 260 80 250 54 229 34 220Z';
+ c.fillStyle='#dad1af';c.fillRect(0,0,540,450);path('M540 246L474 289 417 318 349 380 353 450H540Z','#93bdc0',1,true);
+ path(border,'#292f2d',4);path(border,'#c9c69a',1,true);
+ c.save();c.clip(new Path2D(border));
+ path('M0 0H220L271 123 230 172 201 264 100 302 0 230Z','#dcc08e',1,true);
+ path('M275 390L295 276 340 237 368 124 445 73 540 110 545 425Z','#9bad78',1,true);
+ path('M430 90L420 169 450 204 424 230 486 288 528 256 538 111Z','#759465',1,true);
+ for(let i=0;i<500;i++){let x=(i*91.91)%540,y=(i*i*7.31)%450;path('M'+x+' '+y+'l5 -2 3 2','#42553324',1.5)}
+ for(let d of ['M207 81 Q307 137 328 192 T411 337','M166 145 Q215 162 247 204 T338 256 413 341','M349 75 Q395 133 420 185 T461 300'])path(d,'#6b9fa3',3);
+ for(let [i,t] of towns.entries()){blocks(t.x,t.y,65,45,-.23,6);if(!s.open.includes(i)){c.fillStyle='#777b7acc';c.fillRect(t.x-39,t.y-29,78,58)}}
+ for(let d of ['M3 197 Q101 232 181 224 L299 301 450 274 530 268','M290 410 L299 301 334 249 356 185 399 130 410 89','M451 275 L421 202 399 130 321 115 222 95 157 31','M476 101 L400 130 317 143 242 185 185 224'])road(d,4);
+ c.restore();label('PANHANDLE',191,61,11);label('WEST TEXAS',159,245,12,.36);label('HILL COUNTRY',267,226,11,-.5);label('GULF OF MEXICO',452,390,13,-.52,'#39676b');label('I-35',347,183,12,-1);label('I-45',451,200,12,1);label('I-10',387,303,11,-.2);label('N ↑',510,37,16);
+ towns.forEach((t,i)=>pin(t.x,t.y,t.name,s.open.includes(i)?['H','A','D'][i]:'×',i===focus,!s.open.includes(i),()=>{focus=i;cue('camera');draw()}))
+}
+function street(){
+ const city=s.city;
+ c.fillStyle=['#a9b687','#c6ba8b','#b0b58e'][city];c.fillRect(0,0,540,450);
+ for(let j=0;j<4;j++)for(let i=0;i<5;i++)blocks(50+115*i,53+116*j,109,109,city===0?0:city===1?-.18:.23,10+(i+j)%5);
+ path(['M-10 194 Q100 150 199 211 T367 220 558 244','M-10 99 Q88 190 180 176 T315 230 551 290','M-20 410 Q200 343 231 230 T395 80 551 34'][city],'#759765',29);
+ path(['M-10 194 Q100 150 199 211 T367 220 558 244','M-10 99 Q88 190 180 176 T315 230 551 290','M-20 410 Q200 343 231 230 T395 80 551 34'][city],'#80b8c1',city===1?20:11);
+ let routes=[
+ ['M-5 122L178 122 256 139 367 151 548 135','M-5 376 L148 281 295 184 406 10','M150 -5 L150 450','M-5 252 L161 252 214 268 325 268 548 331','M212 108Q194 108 194 153L194 279 Q194 323 235 323L357 323Q389 323 389 277L389 152Q389 108 357 108Z'],
+ ['M349 -10L310 179 271 277 250 460','M-10 309L220 233 367 192 560 163','M190 -30L159 127 201 281 132 463','M0 400 L331 311 550 325'],
+ ['M-20 155 L207 191 350 206 555 172','M108 455L212 242 299 185 351 -10','M0 301L179 297 296 192 520 70','M236 144L340 160 329 232 236 252 207 190Z']][city];
+ routes.forEach((d,i)=>road(d,i<2?8:5));
+ for(const [x,y,w,h] of [[7,35,72,30],[25,375,51,45],[360,356,82,43],[173,42,37,41],[451,64,54,27]]){c.fillStyle='#829963';c.fillRect(x,y,w,h);c.strokeStyle='#495936';c.lineWidth=1;c.strokeRect(x,y,w,h)}
+ let names=[['BELLAIRE BLVD','WESTHEIMER','LOOP 610'],['SOUTH CONGRESS','I-35','LADY BIRD LAKE'],['I-30','TRINITY RIVER','CENTRAL EXPY']][city];
+ let coords=[[[75,247,0],[79,117,0],[260,317,0]],[[224,370,-1.3],[326,82,-1.35],[390,274,.3]],[[88,168,.18],[177,328,-.8],[350,71,-1.26]]][city];
+ names.forEach((n,i)=>{const [x,y,a]=coords[i];c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#f6efd3';c.fillRect(-55,-12,110,16);label(n,0,0,10);c.restore()});
+ let pos=[[[83,288],[303,248],[451,181]],[[410,170],[250,110],[288,350]],[[112,348],[407,221],[259,150]]][city];
+ towns[city].spots.forEach((p,i)=>pin(...pos[i],p[0],['★','◆','$'][i],i===spot,false,()=>{spot=i;cue('camera');draw()}))
+}
+function pin(x,y,name,sym,chosen,locked,fn){const b=document.createElement('button');b.style.left=x/5.4+'%';b.style.top=y/4.5+'%';b.className=(chosen?'chosen ':'')+(locked?'locked':'');b.textContent=sym;const span=document.createElement('span');span.textContent=name;b.append(span);b.onclick=fn;b.setAttribute('aria-label',name+(locked?' locked':''));$('pins').append(b)}
+function act(parent,label,fn,disabled=false,cls='go'){const b=document.createElement('button');b.textContent=label;b.className=cls;b.disabled=disabled;b.onclick=fn;parent.append(b)}
+function end(text,k='cash'){save();cue(k);draw();$('feedback').textContent=text}
+function draw(){
+ day();$('pins').replaceChildren();$('map').hidden=mode==='ledger';$('sound').textContent=s.sound?'Sound on':'Sound off';
+ for(const id of ['state','streets','ledger'])$(id).setAttribute('aria-pressed',String(mode===id));
+ $('cash').textContent='$'+s.cash.toLocaleString();$('rep').textContent=s.rep+' respect';$('energy').textContent=s.energy+'/6 energy';
+ const info=$('info'),biz=$('business');info.replaceChildren();biz.replaceChildren();
+ if(mode==='state'){
+  atlas();const t=towns[focus],open=s.open.includes(focus),need=s.open.length===1?3:8;
+  info.innerHTML='<small>'+t.real+' • Texas</small><h2>'+t.name+'</h2><p>'+[ 'Start in Alief. Build a name across Houston, then choose Austin or Dallas at 3 respect.', 'Book shows on the East Side and take your story to the Capitol.', 'Run a car show in Oak Cliff and make deals downtown.'][focus]+'</p><p id="help">'+(open?(s.open.length===3?'All three cities open. Travel is free.':'First route opens at 3 respect. Last route at 8.'):'Earn '+need+' respect to add this city to your route.')+'</p>';
+  act(info,open?'Enter '+t.name:s.rep>=need?'Unlock '+t.name:'Locked · '+(need-s.rep)+' more respect',()=>{if(!open)s.open.push(focus);s.city=focus;save();show('streets')},!open&&s.rep<need)
+ }else if(mode==='streets'){
+  street();const t=towns[s.city],p=t.spots[spot],id=s.city+'-'+spot,done=s.seen.includes(id);
+  info.innerHTML='<small>'+t.real+' / '+p[0]+'</small><h2>'+p[1]+'</h2><p>'+p[2]+'</p><p class="muted">1 energy per job · Refills at midnight UTC</p>';
+  function run(give){day();if(!s.energy)return;const cash=p[3]-(give?60:0),rep=p[4]+(give?2:0);s.cash+=cash;s.rep+=rep;s.energy--;if(!done)s.seen.push(id);end('+$'+cash+' · +'+rep+' respect. '+(s.open.length<3&&s.rep>=(s.open.length===1?3:8)?'New route available on the Texas map.':''))}
+  act(info,'Take $'+p[3]+' · +'+p[4]+' respect',()=>run(false),!s.energy);
+  act(info,'Give back · $'+(p[3]-60)+' · +'+(p[4]+2)+' respect',()=>run(true),!s.energy,'');
+  if(!s.energy)info.insertAdjacentHTML('beforeend','<p>Out of energy. Check your businesses or explore the map.</p>');
+  const price=[180,350,510][s.city];biz.innerHTML='<small>'+p[0]+' property</small><h2>'+p[5]+'</h2><p>Earn $'+(25+15*s.city)+' per day while away.</p>';
+  if(s.owned[id])act(biz,'Manage business',()=>show('ledger'));else act(biz,(!done?'Complete this job first':s.cash<price?'Need $'+(price-s.cash)+' more':'Buy for $'+price),()=>{if(s.owned[id]||s.cash<price)return;s.cash-=price;s.owned[id]=Date.now();end('You own the '+p[5].toLowerCase()+'.','camera')},!done||s.cash<price);
+ }else{
+  info.innerHTML='<small>Texas holdings</small><h2>Your businesses</h2><p>Complete a neighborhood job to buy its business. Income accrues for up to seven days between collections.</p>';
+  if(!Object.keys(s.owned).length)act(info,'Find your first business',()=>show('streets'));
+  for(const [id,start] of Object.entries(s.owned)){const [i,j]=id.split('-').map(Number),p=towns[i].spots[j],days=Math.min(7,Math.floor((Date.now()-start)/86400000)),amount=days*(25+15*i);let row=document.createElement('div');row.className='row place';row.innerHTML='<div><b>'+p[5]+'</b><p class="muted">'+p[0]+' · $'+(25+15*i)+'/day</p></div>';act(row,days>0?'Collect $'+amount:'Accruing',()=>{if(s.owned[id]!==start||days<1)return;s.cash+=amount;s.owned[id]=Date.now()-(Date.now()-start)%86400000;end('Collected $'+amount)},days<1,'');info.append(row)}
+ }
+}
+for(const id of ['state','streets','ledger'])$(id).onclick=()=>show(id);
+$('sound').onclick=()=>{s.sound=!s.sound;save();cue('camera');draw()};
+$('restart').onclick=()=>{if(confirm('Erase this local playtest and start over?')){s=fresh();save();show('state')}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});draw();
+</script></html>

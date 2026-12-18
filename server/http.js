@@ -3,7 +3,7 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {openAccounts,SESSION_MS}=require('./accounts');
 const ROOT=path.resolve(__dirname,'..');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json'};
-const STATIC=/^\/(?:index|game|campaign|account|mint|legacy-character-picker|texas-election|texas)\.html$|^\/js\/[a-z0-9-]+\.js$|^\/art\/(?:illustrated|traits|placeholders)\/[A-Za-z0-9_.-]+\.(?:webp|png|jpg|svg)$/;
+const STATIC=/^\/(?:index|game|campaign|account|mint|legacy-character-picker|texas-election|road|texas)\.html$|^\/js\/[a-z0-9-]+\.js$|^\/art\/(?:illustrated|traits|placeholders)\/[A-Za-z0-9_.-]+\.(?:webp|png|jpg|svg)$/;
 const cookie=req=>req.headers.cookie?.match(/(?:^|;\s*)dr_session=([A-Za-z0-9_-]+)/)?.[1];
 const fail=(status,message)=>Object.assign(Error(message),{status});
 function createServer({dbFile,origin,clock=Date.now,root=ROOT,electionTiming={}}){
