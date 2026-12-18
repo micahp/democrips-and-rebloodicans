@@ -143,7 +143,7 @@ function street(){
   towns[s.city].spots.forEach((p,i)=>pin(...positions[s.city][i],p[0],'',i===spot,false,()=>{spot=i;cue('camera');$('feedback').textContent='';draw()},marks(s.city+'-'+i)));
  }
 }
-function pin(x,y,name,sym,chosen,locked,fn,state){const b=document.createElement('button');b.style.left=x+'%';b.style.top=y+'%';b.className=(chosen?'chosen ':'')+(locked?'locked':'');if(locked||mode==='streets'||name!=='Alief'){
+function pin(x,y,name,sym,chosen,locked,fn,state){const b=document.createElement('button');b.style.left=x+'%';b.style.top=y+'%';b.className=(chosen?'chosen ':'')+(locked?'locked':'');if(locked||name!=='Alief'){
  const glyph=document.createElement('canvas');glyph.width=glyph.height=80;
  const g=glyph.getContext('2d');g.scale(2,2);g.lineCap=g.lineJoin='round';
  const paths={
