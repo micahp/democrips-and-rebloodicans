@@ -107,3 +107,11 @@ The original procedural and illustrated model/controller tests and the new colle
 ## Release 2 implementation checkpoint
 
 The persistent account is implemented with SQLite and tested across two HTTP sessions and a server restart. The testnet-only ERC-721 contract is tested on a local EVM, including mint and transfer. Neither the public account service nor an actual Base Sepolia contract is deployed. Live testnet receipt, actual pinned art, browser/wallet device checks and a public HTTPS pilot remain acceptance gates. No approved atlas or character code changed.
+
+## Texas election and government pilot implementation
+
+The shared Texas race now runs on the persistent citizen service at `/texas.html`. A single race starts on the first authenticated visit. Two days of candidacy registration precede five days of voting, followed by a seven-day term. Eligible accounts are fixed by the registration cutoff. Ballots are private until counting (the voter can see their own choice), and duplicate submissions cannot change a ballot. A tie or zero turnout leaves the treasury in caretaker status. Only a uniquely elected governor may allocate the $100,000 treasury during the term.
+
+Candidates choose a promise from three projects. Enacting a project permanently unlocks a new job for citizens, subject to the existing daily energy limit. Funding and rewards are stored in SQLite and cannot be duplicated through retries. A public spending ledger is visible to signed-in citizens. The existing character picker, minting infrastructure and guest game remain independent.
+
+See [Texas multiplayer pilot](texas-pilot.md) for limitations, verification and local playtest instructions.

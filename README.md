@@ -14,6 +14,10 @@ An illustrated political satire project inspired by Kendrick Lamar’s **Hood Po
 
 ![Main stylistic reference: trait system and character concept](art/concepts/traits.png)
 
+## Play the Texas election
+
+The [server-backed Texas election](texas.html) supports candidacies, shared ballots, a governor, public spending and jobs unlocked by state funding. Use the existing citizen account to join. [Pilot setup and runtime screenshots](docs/texas-pilot.md).
+
 ## Texas election preview
 
 [Open the interactive preview](texas-election.html) (standalone HTML; also available at `/texas-election.html` when running the server). Choose a candidate, view the simulated result, and try the governor's budget decision. This demo uses fictional sample votes and treasury amounts with a predetermined winner. It does not update the persistent game or blockchain.

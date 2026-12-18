@@ -3,13 +3,13 @@ const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
 const {openAccounts,SESSION_MS}=require('./accounts');
 const ROOT=path.resolve(__dirname,'..');
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json'};
-const STATIC=/^\/(?:index|game|campaign|account|mint|legacy-character-picker|texas-election)\.html$|^\/js\/[a-z0-9-]+\.js$|^\/art\/(?:illustrated|traits|placeholders)\/[A-Za-z0-9_.-]+\.(?:webp|png|jpg|svg)$/;
+const STATIC=/^\/(?:index|game|campaign|account|mint|legacy-character-picker|texas-election|texas)\.html$|^\/js\/[a-z0-9-]+\.js$|^\/art\/(?:illustrated|traits|placeholders)\/[A-Za-z0-9_.-]+\.(?:webp|png|jpg|svg)$/;
 const cookie=req=>req.headers.cookie?.match(/(?:^|;\s*)dr_session=([A-Za-z0-9_-]+)/)?.[1];
 const fail=(status,message)=>Object.assign(Error(message),{status});
-function createServer({dbFile,origin,clock=Date.now,root=ROOT}){
+function createServer({dbFile,origin,clock=Date.now,root=ROOT,electionTiming={}}){
  const base=new URL(origin);if(base.origin!==origin||!['http:','https:'].includes(base.protocol))throw Error('Set APP_ORIGIN to the actual origin, without trailing slash');
  if(base.protocol==='http:'&&!['localhost','127.0.0.1','[::1]'].includes(base.hostname))throw Error('Use HTTPS for a non-loopback deployment');
- const secure=base.protocol==='https:',accounts=openAccounts(dbFile,clock);
+ const secure=base.protocol==='https:',accounts=openAccounts(dbFile,clock,electionTiming);
  const limits=new Map();
  function limit(req,action){
   // Conservatively use peer IP; trusted proxy deployments should rate-limit at the edge too.
@@ -35,6 +35,7 @@ function createServer({dbFile,origin,clock=Date.now,root=ROOT}){
    const url=new URL(req.url,origin),p=url.pathname;
    if(p.startsWith('/api/')){
     if(req.method==='GET'&&p==='/api/profile')return respond(res,200,accounts.get(cookie(req)));
+    if(req.method==='GET'&&p==='/api/texas')return respond(res,200,accounts.election(cookie(req)));
     if(req.method!=='POST')throw fail(404,'Unknown endpoint');
     if(req.headers.origin!==origin)throw fail(403,'Origin mismatch');
     const data=await json(req);
@@ -42,7 +43,10 @@ function createServer({dbFile,origin,clock=Date.now,root=ROOT}){
     if(p==='/api/login'){limit(req,'login');const r=accounts.login(data.recovery);return respond(res,200,{profile:r.profile},r.token)}
     if(p==='/api/logout'){accounts.logout(cookie(req));return respond(res,200,{ok:true},'')}
     if(p==='/api/portrait')return respond(res,200,accounts.setPortrait(cookie(req),data.portrait));
-    if(p==='/api/work')return respond(res,200,accounts.work(cookie(req),data.requestId));
+    if(p==='/api/work')return respond(res,200,accounts.work(cookie(req),data.requestId,data.job));
+    if(p==='/api/texas/file')return respond(res,200,accounts.file(cookie(req),data.project));
+    if(p==='/api/texas/vote')return respond(res,200,accounts.vote(cookie(req),data.candidate));
+    if(p==='/api/texas/fund')return respond(res,200,accounts.fund(cookie(req),data.project));
     throw fail(404,'Unknown endpoint');
    }
    if(req.method!=='GET'&&req.method!=='HEAD')throw fail(405,'Method not allowed');
@@ -59,6 +63,7 @@ function createServer({dbFile,origin,clock=Date.now,root=ROOT}){
 if(require.main===module){
  const port=Number(process.env.PORT||8000),origin=process.env.APP_ORIGIN||'http://127.0.0.1:'+port;
  const dir=process.env.DR_DATA_DIR||path.join(ROOT,'.data');fs.mkdirSync(dir,{recursive:true});
- createServer({dbFile:path.join(dir,'accounts.sqlite'),origin}).listen(port,process.env.HOST||'127.0.0.1',()=>console.log('Listening at '+origin));
+ const seconds=process.env.DR_TEST_ELECTION_SECONDS;const electionTiming=seconds?{filing:Number(seconds)*1000,voting:Number(seconds)*1000,term:Number(seconds)*1000}:{};
+ createServer({dbFile:path.join(dir,'accounts.sqlite'),origin,electionTiming}).listen(port,process.env.HOST||'127.0.0.1',()=>console.log('Listening at '+origin));
 }
 module.exports={createServer};
