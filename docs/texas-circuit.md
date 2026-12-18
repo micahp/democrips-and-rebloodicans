@@ -12,3 +12,7 @@ The design uses real Texas names alongside local nicknames. All players open in 
 Can a new player choose a route and buy a business without help? Can they explain their tradeoff? Compare the two routes and ask what brought them back the next day. Current repeatable jobs can be farmed, and higher payouts may make some options obsolete. Test this before adding more territory.
 
 Potential shared layer: pool optional contributions toward a neighborhood event. Solo jobs should always pay even if no one else contributes. Local saves are editable and must never be imported as trusted rewards. A shared release needs server-side purchases, income timestamps and energy reconciliation with the existing shift system.
+
+## Map art direction
+
+Use the full-color Texas atlas in art/illustrated/texas-atlas.webp. Each city needs a distinct silhouette, bold black freeway hierarchy, irregular white parcels, saturated green open space and blue water. Preserve Houston’s loop, bayou and docks, Austin’s winding river, and Dallas’s floodplain and lake. Keep mission icons independent and verify their positions at 320 and 393 CSS pixels. Avoid tiled rectangular grids, beige highways and generic circular badges. This is stylized game geography, not street navigation. Font licenses are in texas-font-licenses.txt.
