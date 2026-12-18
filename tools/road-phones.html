@@ -8,7 +8,10 @@
 const want=new URLSearchParams(location.search).get('src')||'../road.html';
 const src=/^(\.\.\/|\/)[\w./-]*road\.html$/.test(want)&&!want.includes('..',3)?want:'../road.html';
 const frames=[document.getElementById('a'),document.getElementById('b')];
-frames.forEach(f=>f.src=src);
+frames.forEach(f=>{f.src=src;f.addEventListener('load',()=>{
+ // Phones use overlay scrollbars, so hide the desktop one to keep the full 320 / 393 px for the page.
+ const st=f.contentDocument.createElement('style');st.textContent='html{scrollbar-width:none}::-webkit-scrollbar{display:none}';f.contentDocument.head.append(st);
+})});
 // ?open=1 previews the map with every community route open, for screenshots without the account server.
 // It only changes these frames; pledges and saves are untouched.
 if(new URLSearchParams(location.search).has('open'))frames.forEach(f=>f.addEventListener('load',()=>{
