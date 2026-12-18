@@ -14,6 +14,12 @@ An illustrated political satire project inspired by Kendrick Lamar’s **Hood Po
 
 ![Main stylistic reference: trait system and character concept](art/concepts/traits.png)
 
+## Texas election preview
+
+[Open the interactive preview](texas-election.html) (standalone HTML; also available at `/texas-election.html` when running the server). Choose a candidate, view the simulated result, and try the governor's budget decision. This demo uses fictional sample votes and treasury amounts with a predetermined winner. It does not update the persistent game or blockchain.
+
+![Texas election mobile preview](docs/images/texas-ballot.png)
+
 ## Start here
 
 Clone this repository, run `npm ci` with Node 22.13+ (Node 24 recommended), then `npm start` and open http://127.0.0.1:8000/. The static creator and guest game also work with a static HTTP server. Choose or customize a portrait, download it, save it to your local collection, and open [the game](game.html) with your selection. Register a fictional Texas citizen and earn in-game cash from daily jobs. [Campaign practice](campaign.html) preserves the original four-turn election. `npm test` runs the checks.

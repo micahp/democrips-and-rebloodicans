@@ -5,7 +5,7 @@ test('HTTP account flow: two devices, idempotent jobs, day reset, restart and lo
  async function stop(){await new Promise(r=>server.close(r));server=null}
  async function call(route,data,cookie,origin=base){const r=await fetch(base+'/api/'+route,{method:data===undefined?'GET':'POST',headers:{...(data!==undefined?{'Content-Type':'application/json',Origin:origin}:{}),...(cookie?{Cookie:cookie}:{})},body:data===undefined?undefined:JSON.stringify(data)});return {status:r.status,body:await r.json(),cookie:r.headers.get('set-cookie')?.split(';')[0]}}
  try{await start();
- assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/account.html')).status,200);assert.equal((await fetch(base+'/mint.html')).status,200);assert.equal((await fetch(base+'/vendor/ethers.min.js')).status,200);assert.equal((await fetch(base+'/server/accounts.js')).status,404);
+ assert.equal((await fetch(base+'/')).status,200);assert.equal((await fetch(base+'/account.html')).status,200);assert.equal((await fetch(base+'/mint.html')).status,200);assert.equal((await fetch(base+'/texas-election.html')).status,200);assert.equal((await fetch(base+'/vendor/ethers.min.js')).status,200);assert.equal((await fetch(base+'/server/accounts.js')).status,404);
  assert.equal((await call('profile')).status,401);
  assert.equal((await call('register',{name:'x',party:'Independent',portrait:'bad'})).status,400);
  const a=await call('register',{name:'Citizen',party:'Independent',portrait:'art1-000',cash:99999});assert.equal(a.status,201);assert.equal(a.body.profile.cash,0);assert.equal(a.body.recovery.length,43);
