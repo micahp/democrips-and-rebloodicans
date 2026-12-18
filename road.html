@@ -56,6 +56,16 @@ s.city=0;
 delete s.open;
 s.today??=[];
 const names=['Alief','Third Ward','East End','Austin','Dallas'];
+// rules:start (tested in tests/road.test.js)
+const ALIEF=[0,3,4,5,6,7].map(j=>'0-'+j),DAY=86400000;
+function isAlief(id){return ALIEF.includes(id)}
+// First visit to any job each day pays $35 more. Alief stops can repeat at base pay; jobs outside Alief run once a day.
+function visit(st,id){const first=!st.today.includes(id);return {first,shut:!first&&!isAlief(id),bonus:(st.rep>=6?20:0)+(first?35:0)}}
+// Businesses pay per full day, stored for up to seven days.
+function payout(start,rate,now){const held=Math.max(0,now-start),days=Math.min(7,Math.floor(held/DAY));return {days,amount:days*rate,next:days>=7?0:DAY-held%DAY}}
+function wait(ms){const h=Math.floor(ms/3600000),m=Math.max(1,Math.ceil(ms/60000));return h?h+'h':m>=60?'1h':m+'m'}
+// rules:end
+const marks=id=>({done:s.today.includes(id),owned:!!s.owned[id]});
 let routes=null,request=0;
 async function refresh(join=false){
  const seq=++request;
@@ -113,7 +123,7 @@ function atlas(){
   pin(x,y,names[i],'A',i===focus,!available(i),()=>{
    if(i===focus&&available(i))enter(i);
    else{mode='state';focus=i;cue('camera');draw()}
-  });
+  },i?marks('0-'+i):null);
  });
 }
 function enter(i){
@@ -125,15 +135,15 @@ function street(){
  if(!s.city&&(spot===0||spot>=3)){
   if(inset.naturalWidth)c.drawImage(inset,0,0,626,626);
   [[0,31,48],[3,16,13],[4,44,15],[5,80,15],[6,69,49],[7,32,77]].forEach(([i,x,y])=>
-   pin(x,y,i?towns[0].spots[i][0]:'Cut Day','',spot===i,false,()=>{spot=i;cue("camera");$("feedback").textContent="";draw()}));
+   pin(x,y,i?towns[0].spots[i][0]:'Cut Day','',spot===i,false,()=>{spot=i;cue("camera");$("feedback").textContent="";draw()},marks('0-'+i)));
  }else if(!s.city){focus=spot;atlas()}
  else{
   paint(s.city+1);
   const positions=[[],[[77,43],[55,33],[53,73]],[[25,72],[64,40],[43,53]]];
-  towns[s.city].spots.forEach((p,i)=>pin(...positions[s.city][i],p[0],'',i===spot,false,()=>{spot=i;cue('camera');draw()}));
+  towns[s.city].spots.forEach((p,i)=>pin(...positions[s.city][i],p[0],'',i===spot,false,()=>{spot=i;cue('camera');$('feedback').textContent='';draw()},marks(s.city+'-'+i)));
  }
 }
-function pin(x,y,name,sym,chosen,locked,fn){const b=document.createElement('button');b.style.left=x+'%';b.style.top=y+'%';b.className=(chosen?'chosen ':'')+(locked?'locked':'');if(locked||mode==='streets'||name!=='Alief'){
+function pin(x,y,name,sym,chosen,locked,fn,state){const b=document.createElement('button');b.style.left=x+'%';b.style.top=y+'%';b.className=(chosen?'chosen ':'')+(locked?'locked':'');if(locked||mode==='streets'||name!=='Alief'){
  const glyph=document.createElement('canvas');glyph.width=glyph.height=80;
  const g=glyph.getContext('2d');g.scale(2,2);g.lineCap=g.lineJoin='round';
  const paths={
@@ -149,15 +159,21 @@ function pin(x,y,name,sym,chosen,locked,fn){const b=document.createElement('butt
   'East End':'M5 17H35L29 30H12Z M12 17V10H26V17 M16 10V5H22V10 M5 33Q10 30 15 33T25 33T35 33',
   capitol:'M5 14L20 5L35 14Z M9 17H13V28H9Z M18 17H22V28H18Z M27 17H31V28H27Z M5 31H35V34H5Z',
   'South Congress':'M6 16L10 6H30L34 16Z M9 19H31V33H25V24H17V33H9Z',
-  'Oak Cliff':'M5 27V18L10 9H30L35 18V27H32V31H27V27H13V31H8V27Z'
+  'Oak Cliff':'M5 27V18L10 9H30L35 18V27H32V31H27V27H13V31H8V27Z',
+  Downtown:'M16 19A7 7 0 1 1 16 5A7 7 0 1 1 16 19Z M20 16L34 30 M27 23L31 19 M31 27L35 23'
  };
  const d=new Path2D(paths[locked?'lock':name]||paths[['Third Ward','East Side','Deep Ellum'].includes(name)?'music':'capitol']);
  g.strokeStyle='#080808';g.lineWidth=7;g.stroke(d);g.fillStyle=g.strokeStyle=chosen?'#ffca44':'#fff';g.lineWidth=2;g.fill(d);g.stroke(d);
  g.fillStyle='#111';if(locked){g.fillRect(16,10,8,7);g.fillRect(19,23,3,7)}
  if(name==='Funplex'){g.fillRect(11,15,10,3);g.fillRect(15,11,3,11);g.fillRect(26,14,4,4)}
  if(name==='Oak Cliff')g.fillRect(12,12,16,6);
+ if(name==='Downtown'&&!locked){g.beginPath();g.arc(14,10,2.6,0,7);g.fill()}
+ // Progress badges: gold $ for a business you own, green check for a job done today.
+ const badge=(x,fill,draw)=>{g.beginPath();g.arc(x,8,6.5,0,7);g.lineWidth=3;g.strokeStyle='#080808';g.stroke();g.fillStyle=fill;g.fill();g.fillStyle=g.strokeStyle='#080808';draw()};
+ if(state?.owned&&!locked)badge(7,'#ffca44',()=>{g.font='bold 11px Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('$',7,8.5)});
+ if(state?.done&&!locked)badge(33,'#8eda9b',()=>{g.lineWidth=2;g.beginPath();g.moveTo(30,8);g.lineTo(32.4,10.5);g.lineTo(36.2,5.4);g.stroke()});
  glyph.style.width='36px';b.append(glyph);
- }else b.textContent=sym;b.setAttribute('aria-pressed',String(chosen));const span=document.createElement('span');span.textContent=name;b.append(span);b.onclick=fn;b.setAttribute('aria-label',name+(locked?' locked':''));$('pins').append(b)}
+ }else b.textContent=sym;b.setAttribute('aria-pressed',String(chosen));const span=document.createElement('span');span.textContent=name;b.append(span);b.onclick=fn;b.setAttribute('aria-label',name+(locked?' locked':'')+(state?.done&&!locked?', done today':'')+(state?.owned&&!locked?', business owned':''));$('pins').append(b)}
 function act(parent,label,fn,disabled=false,cls='go'){const b=document.createElement('button');b.textContent=label;b.className=cls;b.disabled=disabled;b.onclick=fn;parent.append(b)}
 function end(text,k='cash'){save();cue(k);draw();$('feedback').textContent=text}
 function draw(){
@@ -188,28 +204,26 @@ function draw(){
   $('streets').setAttribute('aria-pressed',String(!s.city&&spot!==1&&spot!==2));
   street();const t=towns[s.city],p=t.spots[spot],id=s.city+'-'+spot,done=s.seen.includes(id);
   info.innerHTML='<small>'+t.real+' / '+p[0]+'</small><h2>'+p[1]+'</h2><p>'+p[2]+'</p><p class="muted">1 energy per job · Refills at midnight UTC</p>';
-  const local=!s.city&&(spot===0||spot>=3);
-  const first=local&&!s.today.includes(id);
-  const bonus=(s.rep>=6?20:0)+(first?35:0);
-  if(local)info.innerHTML+='<small>Alief · '+s.today.length+'/6 today · '+(first?'$35 first stop bonus included':'Already visited')+'</small>';
+  const alief=isAlief(id),{first,bonus,shut}=visit(s,id);
+  info.innerHTML+='<small>'+(alief?'Alief · '+s.today.filter(isAlief).length+'/6 today · ':p[0]+' · ')+(first?'$35 first stop bonus included':alief?'Already visited':'Done today · back after midnight UTC')+'</small>';
   info.innerHTML+='<p class="muted">'+(s.rep>=6?'Regulars tip $20 on every job.':'Reach 6 respect for a $20 tip on every job.')+'</p>';
   function run(give){
-   day();if(!s.energy)return;
-   const cash=p[3]+bonus-(give?60:0),rep=p[4]+(give?2:0);
+   day();const v=visit(s,id);if(!s.energy||v.shut)return;
+   const cash=p[3]+v.bonus-(give?60:0),rep=p[4]+(give?2:0);
    const earnedTips=s.rep<6&&s.rep+rep>=6;
-   if(first)s.today.push(id);
+   if(v.first)s.today.push(id);
    s.cash+=cash;s.rep+=rep;s.energy--;if(!done)s.seen.push(id);
    end('+$'+cash+' · +'+rep+' respect.'+(earnedTips?' Regulars now tip $20.':''));
   }
-  act(info,'Take $'+(p[3]+bonus)+' · +'+p[4]+' respect',()=>run(false),!s.energy);
-  act(info,'Give back · $'+(p[3]+bonus-60)+' · +'+(p[4]+2)+' respect',()=>run(true),!s.energy,'');
+  act(info,'Take $'+(p[3]+bonus)+' · +'+p[4]+' respect',()=>run(false),!s.energy||shut);
+  act(info,'Give back · $'+(p[3]+bonus-60)+' · +'+(p[4]+2)+' respect',()=>run(true),!s.energy||shut,'');
   if(!s.energy)info.insertAdjacentHTML('beforeend','<p>Out of energy. Check your businesses or explore the map.</p>');
   const price=[180,350,510][s.city];biz.innerHTML='<small>'+p[0]+' property</small><h2>'+p[5]+'</h2><p>Earn $'+(25+15*s.city)+' per day while away.</p>';
   if(s.owned[id])act(biz,'Manage business',()=>show('ledger'));else act(biz,(!done?'Complete this job first':s.cash<price?'Need $'+(price-s.cash)+' more':'Buy for $'+price),()=>{if(s.owned[id]||s.cash<price)return;s.cash-=price;s.owned[id]=Date.now();end('You own the '+p[5].toLowerCase()+'.','camera')},!done||s.cash<price);
  }else{
   info.innerHTML='<small>Texas holdings</small><h2>Your businesses</h2><p>Complete a neighborhood job to buy its business. Income accrues for up to seven days between collections.</p>';
   if(!Object.keys(s.owned).length)act(info,'Find your first business',()=>show('streets'));
-  for(const [id,start] of Object.entries(s.owned)){const [i,j]=id.split('-').map(Number),p=towns[i].spots[j],days=Math.min(7,Math.floor((Date.now()-start)/86400000)),amount=days*(25+15*i);let row=document.createElement('div');row.className='row place';row.innerHTML='<div><b>'+p[5]+'</b><p class="muted">'+p[0]+' · $'+(25+15*i)+'/day</p></div>';act(row,days>0?'Collect $'+amount:'Accruing',()=>{if(s.owned[id]!==start||days<1)return;s.cash+=amount;s.owned[id]=Date.now()-(Date.now()-start)%86400000;end('Collected $'+amount)},days<1,'');info.append(row)}
+  for(const [id,start] of Object.entries(s.owned)){const [i,j]=id.split('-').map(Number),p=towns[i].spots[j],rate=25+15*i,{days,amount,next}=payout(start,rate,Date.now());let row=document.createElement('div');row.className='row place';row.innerHTML='<div><b>'+p[5]+'</b><p class="muted">'+p[0]+' · $'+(25+15*i)+'/day</p></div>';act(row,days>0?'Collect $'+amount:'Next $'+rate+' in '+wait(next),()=>{if(s.owned[id]!==start||days<1)return;s.cash+=amount;s.owned[id]=Date.now()-(Date.now()-start)%86400000;end('Collected $'+amount)},days<1,'');info.append(row)}
  }
 }
 for(const id of ['state','streets','ledger'])$(id).onclick=()=>show(id);

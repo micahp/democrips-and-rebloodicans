@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Texas Circuit at phone widths</title>
+<style>body{margin:0;padding:12px;background:#2a2a2a;color:#eee;font:13px Arial,sans-serif;display:flex;gap:16px;align-items:flex-start}figure{margin:0}figcaption{margin:0 0 6px}iframe{border:2px solid #000;background:#101011;display:block;height:900px}</style>
+<!-- Shows road.html side by side at 320 and 393 CSS pixels for layout checks. Both frames share one save; reload after acting in one frame to sync the other. -->
+<figure><figcaption>320 px</figcaption><iframe id="a" width="320" title="Texas Circuit at 320 pixels"></iframe></figure>
+<figure><figcaption>393 px</figcaption><iframe id="b" width="393" title="Texas Circuit at 393 pixels"></iframe></figure>
+<script>
+// ?src= may point at another copy of road.html on this host, for before/after comparisons.
+const want=new URLSearchParams(location.search).get('src')||'../road.html';
+const src=/^(\.\.\/|\/)[\w./-]*road\.html$/.test(want)&&!want.includes('..',3)?want:'../road.html';
+const frames=[document.getElementById('a'),document.getElementById('b')];
+frames.forEach(f=>f.src=src);
+// ?open=1 previews the map with every community route open, for screenshots without the account server.
+// It only changes these frames; pledges and saves are untouched.
+if(new URLSearchParams(location.search).has('open'))frames.forEach(f=>f.addEventListener('load',()=>{
+ f.contentWindow.eval("routes={count:12,goals:[3,6,9,12],stage:4,signedIn:false,joined:false};draw()");
+ document.title='Preview: all routes open';
+}));
+</script></html>
