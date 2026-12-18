@@ -16,3 +16,7 @@ Potential shared layer: pool optional contributions toward a neighborhood event.
 ## Map art direction
 
 Use the full-color Texas atlas in art/illustrated/texas-atlas.webp. Each city needs a distinct silhouette, bold black freeway hierarchy, irregular white parcels, saturated green open space and blue water. Preserve Houston’s loop, bayou and docks, Austin’s winding river, and Dallas’s floodplain and lake. Keep mission icons independent and verify their positions at 320 and 393 CSS pixels. Avoid tiled rectangular grids, beige highways and generic circular badges. This is stylized game geography, not street navigation. Font licenses are in texas-font-licenses.txt.
+
+## Houston expansion
+
+[Map builder handoff](houston-map.md) · [Location inventory](houston-locations.csv)
